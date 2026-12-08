@@ -1,0 +1,122 @@
+/* Temel stiller: sıfırlama, tipografi, odak, yardımcılar. */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: var(--space-8);
+}
+
+body {
+	margin: 0;
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-family: var(--font-body);
+	font-size: var(--fs-2);
+	line-height: var(--lh-body);
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	margin: 0 0 var(--space-4);
+	font-family: var(--font-display);
+	font-weight: 700;
+	line-height: var(--lh-tight);
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+
+h1 { font-size: var(--fs-7); }
+h2 { font-size: var(--fs-5); }
+h3 { font-size: var(--fs-3); }
+
+@media (min-width: 768px) {
+	h1 { font-size: var(--fs-8); }
+	h2 { font-size: var(--fs-6); }
+}
+
+p { margin: 0 0 var(--space-4); }
+
+a {
+	color: var(--color-text);
+	text-decoration-color: var(--color-text-muted);
+	text-underline-offset: 3px;
+}
+
+a:hover { text-decoration-color: var(--color-gold); }
+
+img,
+svg { max-width: 100%; height: auto; }
+
+/* Sayılar her yerde eşit genişlikte (tablo hizası). */
+.num,
+table,
+dd { font-variant-numeric: tabular-nums; }
+
+/* Görünür odak halkası: klavye kullanıcıları için. */
+:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
+	border-radius: var(--radius-1);
+}
+
+/* İçeriğe atla bağlantısı: sadece odaklanınca görünür. */
+.skip-link {
+	position: absolute;
+	top: var(--space-2);
+	left: var(--space-2);
+	z-index: 1000;
+	padding: var(--space-2) var(--space-4);
+	background: var(--color-gold);
+	color: var(--color-ink);
+	font-weight: 700;
+	transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }
+
+.screen-reader-text,
+.sr-only {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.container {
+	width: 100%;
+	max-width: var(--container);
+	margin-inline: auto;
+	padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.container { padding-inline: var(--space-6); }
+}
+
+/* Uzun kulüp/oyuncu adları taşmasın. */
+.truncate {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0ms !important;
+		scroll-behavior: auto !important;
+	}
+}

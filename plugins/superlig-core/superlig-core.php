@@ -28,15 +28,38 @@ define( 'SUPERLIG_PATH', plugin_dir_path( __FILE__ ) );
 // Eklenti klasörünün adresi (sonunda / ile).
 define( 'SUPERLIG_URL', plugin_dir_url( __FILE__ ) );
 
+// Sınıflar ve yardımcılar.
+require_once SUPERLIG_PATH . 'includes/helpers.php';
+require_once SUPERLIG_PATH . 'includes/class-post-types.php';
+require_once SUPERLIG_PATH . 'includes/class-meta-fields.php';
+require_once SUPERLIG_PATH . 'includes/class-db.php';
+require_once SUPERLIG_PATH . 'includes/class-rest.php';
+
+Superlig_Post_Types::init();
+Superlig_Meta_Fields::init();
+Superlig_REST::init();
+
+// Şema sürümü değiştiyse tabloları kur/güncelle (CPT kaydından SONRA, adres kuralları için).
+add_action( 'init', array( 'Superlig_DB', 'maybe_upgrade' ), 20 );
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once SUPERLIG_PATH . 'includes/class-cli.php';
+	WP_CLI::add_command( 'superlig', 'Superlig_CLI' );
+}
+
 /**
- * Eklenti etkinleştirildiğinde çalışır.
+ * Eklenti etkinleştirildiğinde çalışır: içerik türleri, tablolar ve iller.
  *
- * Faz 2'de özel tablolar burada kurulacak, Faz 3'te cron görevi burada zamanlanacak.
+ * Faz 3'te cron görevi de burada zamanlanacak.
  *
  * @return void
  */
 function superlig_activate(): void {
-	// Şimdilik boş: iskelet.
+	Superlig_Post_Types::register();
+	Superlig_DB::install();
+	Superlig_Post_Types::seed_provinces();
+	update_option( 'superlig_schema_version', Superlig_DB::SCHEMA_VERSION, false );
+	flush_rewrite_rules( false );
 }
 register_activation_hook( SUPERLIG_FILE, 'superlig_activate' );
 
@@ -49,6 +72,6 @@ register_activation_hook( SUPERLIG_FILE, 'superlig_activate' );
  * @return void
  */
 function superlig_deactivate(): void {
-	// Şimdilik boş: iskelet.
+	flush_rewrite_rules( false );
 }
 register_deactivation_hook( SUPERLIG_FILE, 'superlig_deactivate' );

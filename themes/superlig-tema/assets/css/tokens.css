@@ -1,0 +1,98 @@
+/*
+ * Tasarım belirteçleri (tokens) — "Gece maçı", B yönü: TV maç grafiği.
+ * Renk, boşluk, yazı boyutu ve köşe değerleri SADECE buradan gelir.
+ */
+:root {
+	/* --- Renk: zemin ve yüzeyler --- */
+	--color-bg: #0B1220;          /* Gece */
+	--color-surface: #14213D;     /* Tribün */
+	--color-surface-2: #1A2A4C;   /* Yüzey üstü (hover, tablo şeridi) */
+	--color-line: #2A3D66;        /* İnce kenarlık (dekoratif) */
+	--color-province: #18264A;    /* Takımı olan il */
+	--color-province-dim: #111B33;/* Takımı olmayan il */
+
+	/* --- Renk: metin --- */
+	--color-text: #E2E8F0;        /* Tebeşir — zeminde 15.19:1 */
+	--color-text-muted: #94A3B8;  /* İkincil — zeminde 7.30:1 */
+	--color-white: #FFFFFF;
+	--color-ink: #0B1220;
+
+	/* --- Renk: anlam --- */
+	--accent: #E30A17;            /* Ay-Yıldız: SADECE vurgu (metin değil) */
+	--color-gold: #F5B700;        /* Kupa / şampiyonluk */
+	--color-grass: #16A34A;       /* Çim */
+	--state-win: #22C55E;         /* Galibiyet (harf + renk) */
+	--state-draw: #94A3B8;        /* Beraberlik */
+	--state-loss: #F87171;        /* Mağlubiyet — vurgu kırmızısından AYRI */
+	--state-stale: #FB923C;       /* Eski veri uyarısı — kupa altını DEĞİL */
+
+	/* --- Kulüp (single-takim'de satır içi değerle ezilir) --- */
+	--club-1: var(--color-surface);
+	--club-2: var(--color-text);
+	--club-text: var(--color-text);
+	--club-accent: var(--color-gold);
+
+	/* --- Tipografi --- */
+	--font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+	--font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+	/* Tip ölçeği 1.250 (taban 16px): 13 / 16 / 20 / 25 / 31 / 39 / 49 / 61 */
+	--fs-1: 0.8125rem;
+	--fs-2: 1rem;
+	--fs-3: 1.25rem;
+	--fs-4: 1.5625rem;
+	--fs-5: 1.9375rem;
+	--fs-6: 2.4375rem;
+	--fs-7: 3.0625rem;
+	--fs-8: 3.8125rem;
+
+	--lh-tight: 1;
+	--lh-snug: 1.25;
+	--lh-body: 1.6;
+	--tracking-caps: 0.04em;
+
+	/* --- Boşluk: 4'ün katları --- */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-7: 48px;
+	--space-8: 64px;
+	--space-9: 96px;
+
+	/* --- Köşe --- */
+	--radius-1: 4px;
+	--radius-2: 8px;
+	--radius-3: 12px;
+	--radius-4: 16px;
+	--radius-full: 999px;
+
+	/* --- Kenarlık ve ışıltı (gölge yerine) --- */
+	--border-1: 1px solid var(--color-line);
+	--glow-inset: inset 0 1px 0 rgb(255 255 255 / 0.05);
+
+	/* --- TV grafiği açılı kesim --- */
+	--cut: 12px;
+
+	/* --- Hareket --- */
+	--dur-1: 150ms;
+	--dur-2: 250ms;
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+	/* --- Düzen --- */
+	--container: 1280px;
+	--header-h: 64px;
+	--tap: 44px; /* En küçük dokunma alanı */
+
+	/* --- Odak halkası (zemine karşı altın, 10.39:1) --- */
+	--focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--dur-1: 0ms;
+		--dur-2: 0ms;
+	}
+}

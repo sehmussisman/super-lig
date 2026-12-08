@@ -211,6 +211,17 @@ noscript · uzun metin (uzun kulüp/oyuncu/sponsor adları taşmaz) · arama son
 - WP-CLI komutları LocalWP'nin "Open site shell" penceresinde çalışır.
 - Depo OneDrive'da: klasör "Her zaman bu cihazda tut" olmalı; büyük git işlemlerinde OneDrive duraklatılabilir.
 
+## MVP durumu (2026-12-09)
+
+Teslim baskısı nedeniyle Şehmus'un onayıyla fazlar sıkıştırıldı; tasarımda **B yönü (TV maç grafiği)** seçildi,
+iki prototip yapılmadı. Bitenler: CPT + il taksonomisi + meta kutuları, 5 özel tablo (dbDelta, şema sürümü),
+`/harita`, `/puan-durumu`, `/takim/{id}` REST uçları (10 dk önbellek), `wp superlig ice-aktar` komutu,
+harita ana sayfası, kulüp profili (5 sekme), kulüpler arşivi, 404.
+Gerçek veri: `plugins/superlig-core/data/kulupler.json` — 2026-27 kulüpleri, stadyum koordinatları (Wikidata P625),
+kapasite (Wikipedia/TFF), kuruluş yılı (Wikidata), renkler (tr.wikipedia bilgi kutusu). **Şehmus doğrulayacak.**
+Kalanlar: senkronizasyon (Faz 3, API hesabı ve örnek JSON bekleniyor), `/transferler`, Avrupa başarıları satır ekleyici,
+Chart.js grafiği, Faz 6.5 sayfaları, Faz 7 araçları, Faz 8. Bazı CSS ölçüleri (grid minmax, sabit px) henüz token değil.
+
 ## Fazlar
 
 | Faz | Kapsam | Bitti ölçütü |
