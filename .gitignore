@@ -1,0 +1,25 @@
+# --- Gizli bilgiler (ASLA depoya girmez) ---
+wp-config.php
+.env
+.env.*
+
+# --- WordPress çalışma dosyaları ---
+uploads/
+upgrade/
+cache/
+debug.log
+*.log
+
+# --- Bağımlılıklar (derleme adımımız yok ama tedbir) ---
+node_modules/
+vendor/composer/
+
+# --- İşletim sistemi ve editör ---
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+~$*
+
+# --- Claude Code yerel ayarları ---
+.claude/settings.local.json

@@ -1,0 +1,18 @@
+# Metin dosyalarında satır sonu her zaman LF olsun (Windows'ta karışmasın).
+* text=auto eol=lf
+
+# Windows'a özgü betikler CRLF kalsın.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# İkili dosyalara dokunulmasın.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.gif   binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary
+*.zip   binary

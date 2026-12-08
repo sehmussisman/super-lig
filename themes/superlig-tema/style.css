@@ -1,0 +1,17 @@
+/*
+Theme Name:        Süper Lig Atlası
+Description:       "Gece maçı" konseptli, illere ayrılmış Türkiye haritasıyla açılan Süper Lig atlası teması. Veriyi superlig-core eklentisinden okur.
+Version:           0.1.0
+Requires at least: 6.5
+Requires PHP:      8.1
+Author:            Şehmus Şişman
+License:           GPL-2.0-or-later
+License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:       superlig
+*/
+
+/*
+ * Bu dosya yalnızca tema başlığını taşır.
+ * Stiller assets/css/ altında (tokens.css, base.css, components.css) olacak
+ * ve functions.php içinden wp_enqueue_style ile yüklenecek (Faz 1 ve sonrası).
+ */
