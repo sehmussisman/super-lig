@@ -182,9 +182,13 @@ function superlig_get_team( $post ): ?array {
 		'kaynak'        => (string) get_post_meta( $id, 'kaynak', true ),
 		'ligde'         => '1' === (string) get_post_meta( $id, 'bu_sezon_ligde', true ),
 		'stadyum'       => $stadium,
-		'sira'          => $standing['rank_no'] ?? null,
-		'puan'          => $standing['points'] ?? null,
-		'form'          => $standing['form'] ?? '',
+		'api_id'        => (string) get_post_meta( $id, 'api_team_id', true ),
+		'sira'          => isset( $standing['rank_no'] ) ? (int) $standing['rank_no'] : null,
+		'puan'          => isset( $standing['points'] ) ? (int) $standing['points'] : null,
+		'oynanan'       => isset( $standing['played'] ) ? (int) $standing['played'] : null,
+		'averaj'        => isset( $standing['gf'] ) ? (int) $standing['gf'] - (int) $standing['ga'] : null,
+		'bolge'         => (string) ( $standing['note'] ?? '' ),
+		'form'          => superlig_get_form( (string) get_post_meta( $id, 'api_team_id', true ) ),
 	);
 }
 
@@ -218,7 +222,7 @@ function superlig_get_standings(): array {
 	$table = $wpdb->prefix . 'sl_standings';
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Özel tablo; sonuç REST katmanında önbelleklenir.
 	$rows = $wpdb->get_results(
-		$wpdb->prepare( "SELECT * FROM {$table} WHERE season = %s ORDER BY rank_no ASC", superlig_active_season() ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Tablo adı sabit.
+		$wpdb->prepare( "SELECT * FROM {$table} WHERE provider = %s AND season = %s ORDER BY rank_no ASC", superlig_provider_id(), superlig_active_season() ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Tablo adı sabit.
 		ARRAY_A
 	);
 	return is_array( $rows ) ? $rows : array();
@@ -255,4 +259,269 @@ function superlig_data_meta(): array {
 		'kaynak'         => (string) ( $log['provider_label'] ?? '' ),
 		'son_guncelleme' => isset( $log['last_success'] ) ? (string) $log['last_success'] : null,
 	);
+}
+
+/**
+ * Etkin sağlayıcının kimliği (tablolardaki provider sütunu).
+ *
+ * @return string
+ */
+function superlig_provider_id(): string {
+	return class_exists( 'Superlig_Sync' ) ? Superlig_Sync::provider()->id() : 'espn';
+}
+
+/**
+ * Sağlayıcı takım kimliği → kulüp görünüm verisi (sadece eşleşmiş kulüpler).
+ *
+ * @return array<string,array<string,mixed>>
+ */
+function superlig_team_index(): array {
+	static $index = null;
+	if ( null !== $index ) {
+		return $index;
+	}
+	$index = array();
+	$posts = get_posts(
+		array(
+			'post_type'      => 'takim',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'meta_key'       => 'api_team_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_compare'   => 'EXISTS',
+		)
+	);
+	foreach ( $posts as $p ) {
+		$api = (string) get_post_meta( $p->ID, 'api_team_id', true );
+		if ( '' === $api ) {
+			continue;
+		}
+		$c1            = sanitize_hex_color( (string) get_post_meta( $p->ID, 'renk_1', true ) );
+		$c2            = sanitize_hex_color( (string) get_post_meta( $p->ID, 'renk_2', true ) );
+		$c1            = $c1 ? $c1 : '#334155';
+		$c2            = $c2 ? $c2 : '#E2E8F0';
+		$code          = (string) get_post_meta( $p->ID, 'kisa_ad', true );
+		$index[ $api ] = array(
+			'id'      => $p->ID,
+			'ad'      => get_the_title( $p ),
+			'kisa_ad' => '' !== $code ? $code : mb_strtoupper( mb_substr( get_the_title( $p ), 0, 3 ) ),
+			'url'     => get_permalink( $p ),
+			'renk_1'  => $c1,
+			'renk_2'  => $c2,
+			'metin_1' => superlig_text_on( $c1 ),
+			'vurgu'   => superlig_club_accent( $c1, $c2 ),
+		);
+	}
+	return $index;
+}
+
+/**
+ * Maçlar (aktif sezon). Filtre: takım, durum (bitti/planli), sıra ve limit.
+ *
+ * @param string $team_id  Sağlayıcı takım kimliği ('' = hepsi).
+ * @param string $which    'played' | 'upcoming' | 'all'.
+ * @param int    $limit    En fazla kaç maç (0 = sınırsız).
+ * @return array<int,array<string,mixed>>
+ */
+function superlig_get_fixtures( string $team_id = '', string $which = 'all', int $limit = 0 ): array {
+	global $wpdb;
+	$table = $wpdb->prefix . 'sl_fixtures';
+	$where = $wpdb->prepare( 'provider = %s AND season = %s', superlig_provider_id(), superlig_active_season() );
+	if ( '' !== $team_id ) {
+		$where .= $wpdb->prepare( ' AND (home_id = %s OR away_id = %s)', $team_id, $team_id );
+	}
+	if ( 'played' === $which ) {
+		$where .= " AND status = 'bitti'";
+		$order  = 'kickoff_utc DESC';
+	} elseif ( 'upcoming' === $which ) {
+		$where .= " AND status IN ('planli','canli','ertelendi')";
+		$order  = 'kickoff_utc ASC';
+	} else {
+		$order = 'kickoff_utc ASC';
+	}
+	$sql = "SELECT * FROM {$table} WHERE {$where} ORDER BY {$order}" . ( $limit > 0 ? $wpdb->prepare( ' LIMIT %d', $limit ) : '' );
+	$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Parçalar yukarıda hazırlandı.
+	$idx  = superlig_team_index();
+	$out  = array();
+	foreach ( (array) $rows as $r ) {
+		$out[] = array(
+			'id'          => $r['fixture_id'],
+			'tarih_utc'   => $r['kickoff_utc'],
+			'tarih'       => wp_date( 'j M · H:i', strtotime( $r['kickoff_utc'] . ' UTC' ) ),
+			'gun'         => wp_date( 'j M', strtotime( $r['kickoff_utc'] . ' UTC' ) ),
+			'ev'          => $idx[ $r['home_id'] ] ?? array( 'ad' => $r['home_id'], 'kisa_ad' => '?', 'url' => '', 'renk_1' => '#334155', 'renk_2' => '#E2E8F0', 'metin_1' => '#FFFFFF' ),
+			'dep'         => $idx[ $r['away_id'] ] ?? array( 'ad' => $r['away_id'], 'kisa_ad' => '?', 'url' => '', 'renk_1' => '#334155', 'renk_2' => '#E2E8F0', 'metin_1' => '#FFFFFF' ),
+			'ev_id'       => $r['home_id'],
+			'dep_id'      => $r['away_id'],
+			'ev_gol'      => null === $r['home_goals'] ? null : (int) $r['home_goals'],
+			'dep_gol'     => null === $r['away_goals'] ? null : (int) $r['away_goals'],
+			'durum'       => $r['status'],
+			'stadyum'     => $r['venue'],
+		);
+	}
+	return $out;
+}
+
+/**
+ * Bir maçın sonucu, verilen takım açısından: G (galibiyet), B (beraberlik), M (mağlubiyet).
+ *
+ * @param array<string,mixed> $f       Maç.
+ * @param string              $team_id Takım.
+ * @return string
+ */
+function superlig_result_for( array $f, string $team_id ): string {
+	$mine   = $f['ev_id'] === $team_id ? $f['ev_gol'] : $f['dep_gol'];
+	$theirs = $f['ev_id'] === $team_id ? $f['dep_gol'] : $f['ev_gol'];
+	if ( null === $mine || null === $theirs ) {
+		return '';
+	}
+	return $mine > $theirs ? 'G' : ( $mine === $theirs ? 'B' : 'M' );
+}
+
+/**
+ * Son 5 maç formu, eskiden yeniye (ör. "GGBMG").
+ *
+ * @param string $team_id Sağlayıcı takım kimliği.
+ * @return string
+ */
+function superlig_get_form( string $team_id ): string {
+	if ( '' === $team_id ) {
+		return '';
+	}
+	$last = array_reverse( superlig_get_fixtures( $team_id, 'played', 5 ) );
+	return implode( '', array_map( static fn( $f ) => superlig_result_for( $f, $team_id ), $last ) );
+}
+
+/**
+ * Puan durumu görünümü: kulüp bilgisi, form ve bölge ile birleştirilmiş.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function superlig_get_standings_view(): array {
+	$idx = superlig_team_index();
+	$out = array();
+	foreach ( superlig_get_standings() as $r ) {
+		$club  = $idx[ $r['team_id'] ] ?? null;
+		$out[] = array(
+			'sira'    => (int) $r['rank_no'],
+			'kulup'   => $club,
+			'ad'      => $club ? $club['ad'] : $r['team_id'],
+			'o'       => (int) $r['played'],
+			'g'       => (int) $r['win'],
+			'b'       => (int) $r['draw'],
+			'm'       => (int) $r['loss'],
+			'ag'      => (int) $r['gf'],
+			'yg'      => (int) $r['ga'],
+			'av'      => (int) $r['gf'] - (int) $r['ga'],
+			'puan'    => (int) $r['points'],
+			'form'    => superlig_get_form( (string) $r['team_id'] ),
+			'bolge'   => (string) $r['note'],
+			'bolge_r' => (string) $r['note_color'],
+		);
+	}
+	return $out;
+}
+
+/**
+ * Sezon boyunca hafta hafta toplam puan (grafik için).
+ *
+ * @param string $team_id Takım.
+ * @return array<int,array{hafta:int,puan:int,sonuc:string,rakip:string}>
+ */
+function superlig_get_points_series( string $team_id ): array {
+	$series = array();
+	$total  = 0;
+	$week   = 0;
+	foreach ( array_reverse( superlig_get_fixtures( $team_id, 'played' ) ) as $f ) {
+		$res      = superlig_result_for( $f, $team_id );
+		$total   += 'G' === $res ? 3 : ( 'B' === $res ? 1 : 0 );
+		$series[] = array(
+			'hafta' => ++$week,
+			'puan'  => $total,
+			'sonuc' => $res,
+			'rakip' => $f['ev_id'] === $team_id ? $f['dep']['ad'] : $f['ev']['ad'],
+		);
+	}
+	return $series;
+}
+
+/**
+ * Kadro (aktif sezon, takımda olanlar), mevkiye ve numaraya göre.
+ *
+ * @param string $team_id Takım.
+ * @return array<int,array<string,mixed>>
+ */
+function superlig_get_squad( string $team_id ): array {
+	global $wpdb;
+	if ( '' === $team_id ) {
+		return array();
+	}
+	$table = $wpdb->prefix . 'sl_players';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT * FROM {$table} WHERE provider = %s AND team_id = %s AND season = %s AND left_team = 0 ORDER BY FIELD(position,'K','D','O','F',''), number IS NULL, number ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			superlig_provider_id(),
+			$team_id,
+			superlig_active_season()
+		),
+		ARRAY_A
+	);
+	return is_array( $rows ) ? $rows : array();
+}
+
+/**
+ * Ligin en golcüleri.
+ *
+ * @param int $limit Kaç oyuncu.
+ * @return array<int,array<string,mixed>>
+ */
+function superlig_get_top_scorers( int $limit = 5 ): array {
+	global $wpdb;
+	$table = $wpdb->prefix . 'sl_players';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT name, team_id, goals, assists, apps FROM {$table} WHERE provider = %s AND season = %s AND goals > 0 ORDER BY goals DESC, assists DESC, apps ASC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			superlig_provider_id(),
+			superlig_active_season(),
+			$limit
+		),
+		ARRAY_A
+	);
+	$idx  = superlig_team_index();
+	$rows = is_array( $rows ) ? $rows : array();
+	foreach ( $rows as $i => $r ) {
+		$rows[ $i ]['kulup'] = $idx[ $r['team_id'] ] ?? null;
+	}
+	return $rows;
+}
+
+/**
+ * Ligde oynanan hafta sayısı (puan durumundaki en yüksek "oynanan").
+ *
+ * @return int
+ */
+function superlig_current_week(): int {
+	$played = array_map( static fn( $r ) => (int) $r['played'], superlig_get_standings() );
+	return $played ? max( $played ) : 0;
+}
+
+/**
+ * Lig genelindeki maçlar, tekrar etmeden (her maç iki takımın listesinde de vardır).
+ *
+ * @param string $which 'played' | 'upcoming'.
+ * @param int    $limit Kaç maç.
+ * @return array<int,array<string,mixed>>
+ */
+function superlig_unique_fixtures( string $which, int $limit ): array {
+	$seen = array();
+	$out  = array();
+	foreach ( superlig_get_fixtures( '', $which, $limit ) as $f ) {
+		if ( isset( $seen[ $f['id'] ] ) ) {
+			continue;
+		}
+		$seen[ $f['id'] ] = true;
+		$out[]            = $f;
+	}
+	return $out;
 }

@@ -34,10 +34,16 @@ require_once SUPERLIG_PATH . 'includes/class-post-types.php';
 require_once SUPERLIG_PATH . 'includes/class-meta-fields.php';
 require_once SUPERLIG_PATH . 'includes/class-db.php';
 require_once SUPERLIG_PATH . 'includes/class-rest.php';
+require_once SUPERLIG_PATH . 'includes/providers/interface-provider.php';
+require_once SUPERLIG_PATH . 'includes/providers/class-provider-espn.php';
+require_once SUPERLIG_PATH . 'includes/class-sync.php';
+require_once SUPERLIG_PATH . 'includes/class-admin.php';
 
 Superlig_Post_Types::init();
 Superlig_Meta_Fields::init();
 Superlig_REST::init();
+Superlig_Sync::init();
+Superlig_Admin::init();
 
 // Şema sürümü değiştiyse tabloları kur/güncelle (CPT kaydından SONRA, adres kuralları için).
 add_action( 'init', array( 'Superlig_DB', 'maybe_upgrade' ), 20 );
@@ -72,6 +78,7 @@ register_activation_hook( SUPERLIG_FILE, 'superlig_activate' );
  * @return void
  */
 function superlig_deactivate(): void {
+	wp_clear_scheduled_hook( Superlig_Sync::HOOK );
 	flush_rewrite_rules( false );
 }
 register_deactivation_hook( SUPERLIG_FILE, 'superlig_deactivate' );

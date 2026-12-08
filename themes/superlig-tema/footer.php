@@ -11,14 +11,13 @@ defined( 'ABSPATH' ) || exit;
 	<div class="container">
 		<h2><?php esc_html_e( 'Veri kaynakları', 'superlig' ); ?></h2>
 		<ul>
+			<li><?php esc_html_e( 'Puan durumu, maçlar ve kadrolar: ESPN (resmi olmayan herkese açık uçlar). Sunucumuz veriyi saatlik çeker; tarayıcınız ESPN’e bağlanmaz.', 'superlig' ); ?></li>
 			<li><?php esc_html_e( 'Kulüp kuruluş yılları ve stadyum koordinatları: Wikidata (CC0). Kapasiteler: Wikipedia, TFF stat sayfaları referanslı. Kulüp renkleri: Türkçe Wikipedia bilgi kutuları. Bu bilgiler resmi kaynaklarla doğrulanmaktadır.', 'superlig' ); ?></li>
-			<li><?php esc_html_e( 'İl sınırları: alpers/Turkey-Maps-GeoJSON (Apache-2.0). Harita: Leaflet (BSD-2). Fontlar: Inter ve Barlow Condensed (SIL OFL 1.1).', 'superlig' ); ?></li>
+			<li><?php esc_html_e( 'İl sınırları: alpers/Turkey-Maps-GeoJSON (Apache-2.0). 3D harita: MapLibre GL (BSD-3), altlık OpenFreeMap © OpenStreetMap katkıcıları (ODbL). Harita karoları OpenFreeMap sunucusundan yüklendiği için IP adresiniz bu sunucuya iletilir. Fontlar: Inter ve Barlow Condensed (SIL OFL 1.1).', 'superlig' ); ?></li>
 			<li><?php esc_html_e( 'Kulüp armaları yerine kulüp renkli monogramlar kullanılır.', 'superlig' ); ?></li>
 		</ul>
 	</div>
 </footer>
-
-<div class="alt-panel" data-alt-panel hidden role="dialog" aria-label="<?php esc_attr_e( 'Kulüp kartı', 'superlig' ); ?>"></div>
 
 <?php wp_footer(); ?>
 </body>

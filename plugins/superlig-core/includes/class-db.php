@@ -15,7 +15,7 @@ class Superlig_DB {
 	/**
 	 * Şema sürümü. Tablo yapısı değişince artırılır.
 	 */
-	const SCHEMA_VERSION = '1';
+	const SCHEMA_VERSION = '2';
 
 	/**
 	 * Kayıtlı şema sürümü eskiyse tabloları kurar/günceller ve adresleri yeniler.
@@ -64,6 +64,8 @@ class Superlig_DB {
   ga smallint(5) unsigned NOT NULL DEFAULT 0,
   points smallint(6) NOT NULL DEFAULT 0,
   form varchar(10) NOT NULL DEFAULT '',
+  note varchar(64) NOT NULL DEFAULT '',
+  note_color varchar(7) NOT NULL DEFAULT '',
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY provider_season_team (provider,season,team_id),
@@ -83,6 +85,7 @@ class Superlig_DB {
   home_goals tinyint(3) unsigned DEFAULT NULL,
   away_goals tinyint(3) unsigned DEFAULT NULL,
   status varchar(16) NOT NULL DEFAULT '',
+  venue varchar(191) NOT NULL DEFAULT '',
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY provider_fixture (provider,fixture_id),

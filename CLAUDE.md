@@ -176,7 +176,9 @@ noscript · uzun metin (uzun kulüp/oyuncu/sponsor adları taşmaz) · arama son
 
 ## F. Harita
 
-- Leaflet, tile katmanı yok, sadece 81 ilin GeoJSON'u (`assets/geo/tr-iller.geojson`). İl–taksonomi eşleşmesi plaka koduyla.
+- **MapLibre GL 5.x (UMD, yerel kopya) + OpenFreeMap vektör karoları (OSM)**, gerçek bina yükseklikleriyle 3D (Şehmus onayı 2026-12-09; Leaflet kaldırıldı).
+  Karolar yalnızca görsel altlıktır; ziyaretçinin IP'si OpenFreeMap'e gider, bu alt bilgide ve hakkında sayfasında yazar.
+  Üstüne 81 ilin GeoJSON'u (`assets/geo/tr-iller.geojson`). İl–taksonomi eşleşmesi plaka koduyla.
 - Takımı olan iller vurgulu, olmayanlar sönük. İl üzerine gelince ipucunda il adı ve takım sayısı.
   İle tıklayınca `fitBounds` (400 ms), yan panelde o ilin kulüpleri (doğrudan kulübe bağlantılı).
 - Stadyum işareti kulübün renginde, ikinci renkte halkalı. Lider takımda nabız animasyonu.
@@ -219,7 +221,12 @@ iki prototip yapılmadı. Bitenler: CPT + il taksonomisi + meta kutuları, 5 öz
 harita ana sayfası, kulüp profili (5 sekme), kulüpler arşivi, 404.
 Gerçek veri: `plugins/superlig-core/data/kulupler.json` — 2026-27 kulüpleri, stadyum koordinatları (Wikidata P625),
 kapasite (Wikipedia/TFF), kuruluş yılı (Wikidata), renkler (tr.wikipedia bilgi kutusu). **Şehmus doğrulayacak.**
-Kalanlar: senkronizasyon (Faz 3, API hesabı ve örnek JSON bekleniyor), `/transferler`, Avrupa başarıları satır ekleyici,
+**Güncelleme (aynı gün, Şehmus onayı):** Veri sağlayıcısı **ESPN** (anahtarsız, resmi olmayan uçlar, `tur.1`):
+`Superlig_Provider_Espn`, saatlik WP-Cron, `wp superlig senkronize` / `eslestir`, Ayarlar → Süper Lig Atlası ekranı
+(durum, "Şimdi senkronize et", takım eşleştirme). Örnek JSON'lar `docs/api-ornekleri/espn-*.json`. ESPN transfer vermez.
+Tema: 3D sahne ana sayfası (puan bandı, kayan sonuçlar, kulüp çekmecesi, sinematik uçuş), canlı kulüp sayfası
+(3D stadyum, puan grafiği SVG, kadro + sıralanabilir tablo, fikstür), View Transitions.
+Kalanlar: API-Football adaptörü (isteğe bağlı), `/transferler`, Avrupa başarıları satır ekleyici,
 Chart.js grafiği, Faz 6.5 sayfaları, Faz 7 araçları, Faz 8. Bazı CSS ölçüleri (grid minmax, sabit px) henüz token değil.
 
 ## Fazlar

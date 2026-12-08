@@ -159,6 +159,13 @@ class Superlig_REST {
 					'meta'     => self::meta(),
 					'kulupler' => $teams,
 					'iller'    => (object) $provinces,
+					'lig'      => array(
+						'hafta'      => superlig_current_week(),
+						'puan'       => superlig_get_standings_view(),
+						'sonuclar'   => array_slice( superlig_unique_fixtures( 'played', 40 ), 0, 9 ),
+						'siradaki'   => array_slice( superlig_unique_fixtures( 'upcoming', 40 ), 0, 9 ),
+						'golcular'   => superlig_get_top_scorers( 5 ),
+					),
 				);
 			}
 		);
@@ -174,7 +181,8 @@ class Superlig_REST {
 			'puan_durumu',
 			static fn() => array(
 				'meta'  => self::meta(),
-				'tablo' => superlig_get_standings(),
+				'hafta' => superlig_current_week(),
+				'tablo' => superlig_get_standings_view(),
 			)
 		);
 	}
@@ -191,10 +199,16 @@ class Superlig_REST {
 			'takim_' . $id,
 			static function () use ( $id ) {
 				$team = superlig_get_team( $id );
-				return $team ? array(
-					'meta'  => self::meta(),
-					'kulup' => $team,
-				) : null;
+				if ( ! $team ) {
+					return null;
+				}
+				return array(
+					'meta'     => self::meta(),
+					'kulup'    => $team,
+					'maclar'   => superlig_get_fixtures( $team['api_id'] ),
+					'kadro'    => superlig_get_squad( $team['api_id'] ),
+					'grafik'   => superlig_get_points_series( $team['api_id'] ),
+				);
 			}
 		);
 	}

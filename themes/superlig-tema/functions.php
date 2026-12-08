@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.1.0' );
+define( 'SUPERLIG_THEME_VERSION', '0.2.2' );
 
 /**
  * Tema özelliklerini açar.
@@ -55,18 +55,32 @@ function superlig_theme_assets(): void {
 	wp_enqueue_style( 'superlig-tokens', $uri . 'css/tokens.css', array( 'superlig-fonts' ), $ver );
 	wp_enqueue_style( 'superlig-base', $uri . 'css/base.css', array( 'superlig-tokens' ), $ver );
 	wp_enqueue_style( 'superlig-components', $uri . 'css/components.css', array( 'superlig-base' ), $ver );
+	wp_enqueue_style( 'superlig-sahne', $uri . 'css/sahne.css', array( 'superlig-components' ), $ver );
 
-	// Leaflet ve harita SADECE ana sayfada.
-	if ( is_front_page() && superlig_theme_has_core() ) {
-		wp_enqueue_style( 'leaflet', $uri . 'vendor/leaflet/leaflet.css', array(), '1.9.4' );
-		wp_enqueue_script( 'leaflet', $uri . 'vendor/leaflet/leaflet.js', array(), '1.9.4', array( 'strategy' => 'defer', 'in_footer' => true ) );
-		wp_enqueue_script( 'superlig-harita', $uri . 'js/harita.js', array( 'leaflet' ), $ver, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	$defer = array( 'strategy' => 'defer', 'in_footer' => true );
+	$ml    = trim( (string) @file_get_contents( get_template_directory() . '/assets/vendor/maplibre/VERSION' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+
+	// Genel efektler her sayfada (küçük dosya).
+	wp_enqueue_script( 'superlig-efektler', $uri . 'js/efektler.js', array(), $ver, $defer );
+
+	// 3D harita: ana sayfada tam sahne, kulüp sayfasında stadyum görünümü.
+	$needs_map = ( is_front_page() || is_singular( 'takim' ) ) && superlig_theme_has_core();
+	if ( $needs_map ) {
+		wp_enqueue_style( 'maplibre', $uri . 'vendor/maplibre/maplibre-gl.css', array(), $ml );
+		wp_enqueue_script( 'maplibre', $uri . 'vendor/maplibre/maplibre-gl.js', array(), $ml, $defer );
+		$handle = is_front_page() ? 'superlig-harita3d' : 'superlig-stadyum3d';
+		$file   = is_front_page() ? 'js/harita3d.js' : 'js/stadyum3d.js';
+		wp_enqueue_script( $handle, $uri . $file, array( 'maplibre' ), $ver, $defer );
 		wp_add_inline_script(
-			'superlig-harita',
+			$handle,
 			'window.SUPERLIG_MAP = ' . wp_json_encode(
 				array(
-					'restUrl' => esc_url_raw( rest_url( 'superlig/v1/harita' ) ),
-					'geoUrl'  => esc_url_raw( $uri . 'geo/tr-iller.geojson' ),
+					'restUrl'     => esc_url_raw( rest_url( 'superlig/v1/harita' ) ),
+					'geoUrl'      => esc_url_raw( $uri . 'geo/tr-iller.geojson' ),
+					// Harita karoları (görsel altlık): OpenFreeMap, OSM verisi. Veri değil, sadece görüntü.
+					'tiles'       => 'https://tiles.openfreemap.org/planet',
+					'glyphs'      => 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+					'attribution' => '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
 				)
 			) . ';',
 			'before'
@@ -75,7 +89,8 @@ function superlig_theme_assets(): void {
 
 	// Sekmeler SADECE kulüp sayfasında.
 	if ( is_singular( 'takim' ) ) {
-		wp_enqueue_script( 'superlig-sekmeler', $uri . 'js/sekmeler.js', array(), $ver, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_enqueue_script( 'superlig-sekmeler', $uri . 'js/sekmeler.js', array(), $ver, $defer );
+		wp_enqueue_script( 'superlig-tablo', $uri . 'js/tablo.js', array(), $ver, $defer );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'superlig_theme_assets' );
@@ -111,6 +126,7 @@ function superlig_theme_club_style( array $team ): string {
 		'--club-2'      => $team['renk_2'] ?? '',
 		'--club-text'   => $team['metin_1'] ?? '',
 		'--club-accent' => $team['vurgu'] ?? '',
+		'--ca'          => $team['vurgu'] ?? '',
 	);
 	$out = '';
 	foreach ( $vars as $name => $value ) {
@@ -173,3 +189,94 @@ function superlig_theme_js_class(): void {
 	wp_print_inline_script_tag( "document.documentElement.classList.add('js');" );
 }
 add_action( 'wp_head', 'superlig_theme_js_class', 0 );
+
+
+/**
+ * Form çipleri (G/B/M): renk + harf + başlık; renk tek başına anlam taşımaz.
+ *
+ * @param string $form Ör. "GGBMG".
+ * @return void
+ */
+function superlig_theme_form( string $form ): void {
+	if ( '' === $form ) {
+		echo '<span class="form form--bos">—</span>';
+		return;
+	}
+	$names = array(
+		'G' => __( 'Galibiyet', 'superlig' ),
+		'B' => __( 'Beraberlik', 'superlig' ),
+		'M' => __( 'Mağlubiyet', 'superlig' ),
+	);
+	echo '<span class="form">';
+	foreach ( str_split( $form ) as $ch ) {
+		printf( '<abbr class="form__mac form__mac--%1$s" title="%2$s">%3$s</abbr>', esc_attr( strtolower( $ch ) ), esc_attr( $names[ $ch ] ?? $ch ), esc_html( $ch ) );
+	}
+	echo '</span>';
+}
+
+/**
+ * "Kaynak · Son güncelleme" satırı; 24 saatten eskiyse uyarı rozeti.
+ *
+ * @return void
+ */
+function superlig_theme_source_line(): void {
+	if ( ! superlig_theme_has_core() ) {
+		return;
+	}
+	$m = superlig_data_meta();
+	if ( ! $m['son_guncelleme'] ) {
+		echo '<span class="kaynak">' . esc_html__( 'Henüz senkronize edilmedi', 'superlig' ) . '</span>';
+		return;
+	}
+	$ts    = strtotime( $m['son_guncelleme'] );
+	$stale = ( time() - $ts ) > DAY_IN_SECONDS;
+	printf(
+		'<span class="kaynak"><span class="kaynak__nokta" aria-hidden="true"></span>%1$s%2$s</span>',
+		esc_html( sprintf( /* translators: 1: kaynak 2: tarih */ __( 'Kaynak: %1$s · Son güncelleme %2$s', 'superlig' ), $m['kaynak'], wp_date( 'j M H:i', $ts ) ) ),
+		$stale ? ' <span class="uyari-rozet">⚠ ' . esc_html__( 'Veri 24 saatten eski', 'superlig' ) . '</span>' : ''
+	);
+}
+
+/**
+ * Hafta hafta toplam puan grafiği (saf SVG, JS gerekmez, ekran okuyucu için tablo özeti).
+ *
+ * @param array<int,array{hafta:int,puan:int,sonuc:string,rakip:string}> $series Seri.
+ * @return void
+ */
+function superlig_theme_points_chart( array $series ): void {
+	if ( count( $series ) < 2 ) {
+		return;
+	}
+	$w     = 640;
+	$h     = 220;
+	$pad   = 28;
+	$n     = count( $series );
+	$max   = max( 3, (int) ceil( max( array_column( $series, 'puan' ) ) / 5 ) * 5 );
+	$x     = static fn( int $i ) => $pad + ( $w - 2 * $pad ) * ( $i / max( 1, $n - 1 ) );
+	$y     = static fn( int $p ) => $h - $pad - ( $h - 2 * $pad ) * ( $p / $max );
+	$pts   = array();
+	foreach ( $series as $i => $s ) {
+		$pts[] = round( $x( $i ), 1 ) . ',' . round( $y( $s['puan'] ), 1 );
+	}
+	$line = implode( ' ', $pts );
+	$area = $line . ' ' . round( $x( $n - 1 ), 1 ) . ',' . ( $h - $pad ) . ' ' . $pad . ',' . ( $h - $pad );
+	$last = end( $series );
+	?>
+	<figure class="grafik">
+		<svg viewBox="0 0 <?php echo (int) $w; ?> <?php echo (int) $h; ?>" role="img" aria-labelledby="grafik-baslik grafik-ozet" preserveAspectRatio="none">
+			<title id="grafik-baslik"><?php esc_html_e( 'Hafta hafta toplam puan', 'superlig' ); ?></title>
+			<desc id="grafik-ozet"><?php echo esc_html( sprintf( /* translators: 1: hafta 2: puan */ __( '%1$d haftada %2$d puan.', 'superlig' ), $n, $last['puan'] ) ); ?></desc>
+			<?php for ( $g = 0; $g <= $max; $g += 5 ) : ?>
+				<line class="grafik__izgara" x1="<?php echo (int) $pad; ?>" x2="<?php echo (int) ( $w - $pad ); ?>" y1="<?php echo esc_attr( (string) round( $y( $g ), 1 ) ); ?>" y2="<?php echo esc_attr( (string) round( $y( $g ), 1 ) ); ?>" />
+				<text class="grafik__eksen" x="4" y="<?php echo esc_attr( (string) round( $y( $g ) + 4, 1 ) ); ?>"><?php echo (int) $g; ?></text>
+			<?php endfor; ?>
+			<polygon class="grafik__alan" points="<?php echo esc_attr( $area ); ?>" />
+			<polyline class="grafik__cizgi" points="<?php echo esc_attr( $line ); ?>" pathLength="1" />
+			<?php foreach ( $series as $i => $s ) : ?>
+				<circle class="grafik__nokta grafik__nokta--<?php echo esc_attr( strtolower( $s['sonuc'] ) ); ?>" cx="<?php echo esc_attr( (string) round( $x( $i ), 1 ) ); ?>" cy="<?php echo esc_attr( (string) round( $y( $s['puan'] ), 1 ) ); ?>" r="5"><title><?php echo esc_html( sprintf( '%d. hafta · %s · %s · %d P', $s['hafta'], $s['rakip'], $s['sonuc'], $s['puan'] ) ); ?></title></circle>
+			<?php endforeach; ?>
+		</svg>
+		<figcaption class="kaynak"><?php esc_html_e( 'Noktalar: yeşil galibiyet, gri beraberlik, kırmızı mağlubiyet (üzerine gelince ayrıntı).', 'superlig' ); ?></figcaption>
+	</figure>
+	<?php
+}

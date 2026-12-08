@@ -141,4 +141,52 @@ class Superlig_CLI {
 		}
 		return (int) $post_id;
 	}
+
+	/**
+	 * Sağlayıcıdan veriyi şimdi çeker (puan durumu, maçlar, kadrolar).
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp superlig senkronize
+	 *
+	 * @param array<int,string>    $args  Argümanlar.
+	 * @param array<string,string> $assoc Seçenekler.
+	 * @return void
+	 */
+	public function senkronize( array $args, array $assoc ): void {
+		$result = Superlig_Sync::run();
+		$result['ok'] ? WP_CLI::success( $result['message'] ) : WP_CLI::error( $result['message'] );
+	}
+
+	/**
+	 * Takım eşleştirme önerilerini gösterir; --kaydet ile eşleşmemiş kulüplere uygular.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--kaydet]
+	 * : Önerileri kaydet (sadece api_team_id'si boş olan kulüplere).
+	 *
+	 * @param array<int,string>    $args  Argümanlar.
+	 * @param array<string,string> $assoc Seçenekler.
+	 * @return void
+	 */
+	public function eslestir( array $args, array $assoc ): void {
+		$teams = (array) ( Superlig_Sync::log()['teams'] ?? array() );
+		if ( ! $teams ) {
+			WP_CLI::error( 'Önce: wp superlig senkronize' );
+		}
+		$names = array_column( $teams, 'name', 'id' );
+		foreach ( get_posts( array( 'post_type' => 'takim', 'posts_per_page' => 100 ) ) as $club ) {
+			$current = (string) get_post_meta( $club->ID, 'api_team_id', true );
+			$sug     = '' === $current ? Superlig_Sync::suggest( $club->post_title, $teams ) : $current;
+			WP_CLI::log( sprintf( '%-20s → %s %s', $club->post_title, $sug ? $names[ $sug ] ?? $sug : '—', '' !== $current ? '(kayıtlı)' : '(öneri)' ) );
+			if ( isset( $assoc['kaydet'] ) && '' === $current && $sug ) {
+				update_post_meta( $club->ID, 'api_team_id', $sug );
+			}
+		}
+		Superlig_REST::flush_cache();
+		if ( isset( $assoc['kaydet'] ) ) {
+			WP_CLI::success( 'Öneriler kaydedildi. Panelde Ayarlar → Süper Lig Atlası ekranından kontrol edin.' );
+		}
+	}
 }
