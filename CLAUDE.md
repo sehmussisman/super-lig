@@ -192,13 +192,14 @@ noscript · uzun metin (uzun kulüp/oyuncu/sponsor adları taşmaz) · arama son
 
 ## G. Çalışma şekli
 
-- Fazlara sırayla ilerle. Her fazın başında: oluşturulacak/değişecek dosyalar **ağaç şeklinde** + GitHub Desktop'ta
-  açılacak dalın adı (ör. `faz-1-tasarim`). Onay bekle.
+- Fazlara sırayla ilerle. Her fazın başında oluşturulacak/değişecek dosyaları **ağaç şeklinde** göster. Onay bekle.
 - Bir seferde tek alt görev. Her alt görevin sonunda:
   1. ne değişti,
   2. nasıl test edilir (panelde hangi ekran, hangi URL, ne görülmeli),
   3. önerilen commit mesajı: **Türkçe başlık (Summary) + açıklama (Description)**.
 - **Git:** Claude asla `git commit` / `push` çalıştırmaz, dal açmaz. Şehmus commit'leri **GitHub Desktop**'tan atar.
+  **Dal yok:** bütün iş doğrudan `main` dalında yapılır (PDF'teki "faz başına dal" kuralı kaldırıldı).
+  Riskli bir fazda dal açmak gerekirse Claude önerir, karar Şehmus'undur.
   Önerilen mesajlara **Co-Authored-By veya herhangi bir Claude/AI imzası EKLENMEZ.**
 - Bir faz bitince DUR. "devam" denmeden sonraki faza geçme.
 
