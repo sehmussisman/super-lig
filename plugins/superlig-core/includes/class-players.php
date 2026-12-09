@@ -28,6 +28,7 @@ class Superlig_Players {
 	 */
 	public static function init(): void {
 		add_action( self::HOOK, array( __CLASS__, 'run' ) );
+		add_action( 'superlig_players_once', array( __CLASS__, 'run' ) );
 		add_action(
 			'init',
 			static function () {
@@ -125,20 +126,18 @@ class Superlig_Players {
 	/* ===================== Ana akış ===================== */
 
 	/**
-	 * Tüm kulüpler için profilleri günceller.
+	 * Tüm kulüpler için profilleri günceller. Her kulüp bitince yazılır (yarıda kalırsa ilerleme korunur).
 	 *
 	 * @return array{ok:bool,message:string}
 	 */
 	public static function run(): array {
-		global $wpdb;
 		if ( function_exists( 'set_time_limit' ) ) {
-			set_time_limit( 1200 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
+			set_time_limit( 0 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
 		}
-		$provider = superlig_provider_id();
-		$table    = $wpdb->prefix . 'sl_player_profiles';
-		$matched  = array(); // player_id → [qid, method].
-		$total    = 0;
-		$errors   = array();
+		$n      = 0;
+		$photos = 0;
+		$total  = 0;
+		$errors = array();
 
 		foreach ( get_posts( array( 'post_type' => 'takim', 'post_status' => 'publish', 'posts_per_page' => 100 ) ) as $club ) {
 			$qid = (string) get_post_meta( $club->ID, 'wikidata', true );
@@ -149,41 +148,102 @@ class Superlig_Players {
 			$squad  = superlig_get_squad( $api );
 			$total += count( $squad );
 			try {
-				$index = self::club_index( $qid );
+				$matched = self::match_club( $squad, $qid );
+				$details = array();
+				foreach ( array_chunk( array_values( array_unique( array_column( $matched, 0 ) ) ), 40 ) as $chunk ) {
+					$details += self::details( $chunk );
+				}
+				$ph      = self::photos( array_filter( array_column( $details, 'image', 'qid' ) ) );
+				$n      += self::save( $matched, $details, $ph );
+				$photos += count( $ph );
 			} catch ( Superlig_Provider_Exception $e ) {
 				$errors[] = $club->post_title;
-				continue;
 			}
-			foreach ( $squad as $pl ) {
-				$k = self::norm( $pl['name'] );
-				$l = self::loose( $pl['name'] );
-				if ( isset( $index['full'][ $k ] ) ) {
-					$matched[ $pl['player_id'] ] = array( $index['full'][ $k ], 'kulup' );
-				} elseif ( isset( $index['loose'][ $l ] ) && 1 === count( $index['loose'][ $l ] ) ) {
-					$matched[ $pl['player_id'] ] = array( $index['loose'][ $l ][0], 'kulup~' );
-				} else {
-					$found = self::search( $pl['name'], $qid, (int) $pl['age'] );
-					if ( $found ) {
-						$matched[ $pl['player_id'] ] = array( $found, 'arama' );
-					}
+			if ( defined( 'WP_CLI' ) && WP_CLI ) {
+				WP_CLI::log( sprintf( '%s: %d/%d', $club->post_title, isset( $matched ) ? count( $matched ) : 0, count( $squad ) ) );
+			}
+		}
+
+		update_option(
+			'sl_players_log',
+			array(
+				'last_run' => gmdate( 'c' ),
+				'matched'  => $n,
+				'total'    => $total,
+				'photos'   => $photos,
+				'errors'   => $errors,
+			),
+			false
+		);
+		Superlig_REST::flush_cache();
+		return array(
+			'ok'      => ! $errors,
+			'message' => sprintf( '%d/%d oyuncu eşleşti, %d fotoğraf%s', $n, $total, $photos, $errors ? ' · hata: ' . implode( ', ', $errors ) : '' ),
+		);
+	}
+
+	/**
+	 * Kadroyu Wikidata ile eşleştirir.
+	 *
+	 * @param array<int,array<string,mixed>> $squad    ESPN kadrosu.
+	 * @param string                         $club_qid Kulüp.
+	 * @return array<string,array{0:string,1:string}> player_id → [QID, yöntem].
+	 * @throws Superlig_Provider_Exception Kulüp listesi alınamazsa.
+	 */
+	private static function match_club( array $squad, string $club_qid ): array {
+		$index   = self::club_index( $club_qid );
+		$matched = array();
+		$cands   = array();
+		foreach ( $squad as $pl ) {
+			$k = self::norm( $pl['name'] );
+			$l = self::loose( $pl['name'] );
+			if ( isset( $index['full'][ $k ] ) ) {
+				$matched[ $pl['player_id'] ] = array( $index['full'][ $k ], 'kulup' );
+			} elseif ( isset( $index['loose'][ $l ] ) && 1 === count( $index['loose'][ $l ] ) ) {
+				$matched[ $pl['player_id'] ] = array( $index['loose'][ $l ][0], 'kulup~' );
+			} else {
+				$ids = self::candidates( (string) $pl['name'] );
+				if ( $ids ) {
+					$cands[ $pl['player_id'] ] = array( $ids, (int) $pl['age'] );
 				}
 			}
 		}
-
-		// Ayrıntılar (fotoğraf, doğum, kariyer) — 40'lık gruplar halinde.
-		$qids    = array_values( array_unique( array_column( $matched, 0 ) ) );
-		$details = array();
-		foreach ( array_chunk( $qids, 40 ) as $chunk ) {
-			try {
-				$details += self::details( $chunk );
-			} catch ( Superlig_Provider_Exception $e ) {
-				$errors[] = 'ayrıntı';
+		if ( ! $cands ) {
+			return $matched;
+		}
+		// Tüm adaylar tek sorguda doğrulanır: futbolcu olmalı VE (kulüp kaydı VEYA doğum yılı yaşla tutmalı).
+		$check     = self::validate( array_values( array_unique( array_merge( ...array_column( $cands, 0 ) ) ) ), $club_qid );
+		$this_year = (int) wp_date( 'Y' );
+		foreach ( $cands as $pid => [ $ids, $age ] ) {
+			foreach ( $ids as $id ) {
+				if ( ! isset( $check[ $id ] ) ) {
+					continue;
+				}
+				[ $club_ok, $born ] = $check[ $id ];
+				$age_ok             = $age > 0 && $born > 0 && abs( ( $this_year - $born ) - $age ) <= 1;
+				if ( $club_ok || $age_ok ) {
+					$matched[ $pid ] = array( $id, 'arama' );
+					break;
+				}
 			}
 		}
-		$photos = self::photos( array_filter( array_column( $details, 'image', 'qid' ) ) );
+		return $matched;
+	}
 
-		$now = current_time( 'mysql', true );
-		$n   = 0;
+	/**
+	 * Profilleri yazar (fotoğraf alınamadıysa eski fotoğraf korunur).
+	 *
+	 * @param array<string,array{0:string,1:string}> $matched Eşleşmeler.
+	 * @param array<string,array<string,mixed>>      $details Ayrıntılar.
+	 * @param array<string,array<string,string>>     $photos  Fotoğraflar.
+	 * @return int Yazılan satır.
+	 */
+	private static function save( array $matched, array $details, array $photos ): int {
+		global $wpdb;
+		$table    = $wpdb->prefix . 'sl_player_profiles';
+		$provider = superlig_provider_id();
+		$now      = current_time( 'mysql', true );
+		$n        = 0;
 		foreach ( $matched as $player_id => [ $qid, $method ] ) {
 			$d = $details[ $qid ] ?? null;
 			if ( ! $d ) {
@@ -216,22 +276,7 @@ class Superlig_Players {
 			);
 			++$n;
 		}
-		update_option(
-			'sl_players_log',
-			array(
-				'last_run' => gmdate( 'c' ),
-				'matched'  => $n,
-				'total'    => $total,
-				'photos'   => count( $photos ),
-				'errors'   => $errors,
-			),
-			false
-		);
-		Superlig_REST::flush_cache();
-		return array(
-			'ok'      => ! $errors,
-			'message' => sprintf( '%d/%d oyuncu eşleşti, %d fotoğraf%s', $n, $total, count( $photos ), $errors ? ' · hata: ' . implode( ', ', $errors ) : '' ),
-		);
+		return $n;
 	}
 
 	/**
@@ -265,51 +310,48 @@ class Superlig_Players {
 	}
 
 	/**
-	 * Ad araması + doğrulama (futbolcu ve kulüp kaydı veya doğum yılı tutmalı).
+	 * Ad araması: Wikidata'daki ilk 5 aday.
 	 *
-	 * @param string $name     ESPN adı.
-	 * @param string $club_qid Kulüp.
-	 * @param int    $age      ESPN yaşı (0 = bilinmiyor).
-	 * @return string QID veya ''.
+	 * @param string $name ESPN adı.
+	 * @return string[] QID listesi.
 	 */
-	private static function search( string $name, string $club_qid, int $age ): string {
+	private static function candidates( string $name ): array {
 		try {
 			$data = self::get_json( 'https://www.wikidata.org/w/api.php?' . http_build_query( array( 'action' => 'wbsearchentities', 'search' => $name, 'language' => 'en', 'type' => 'item', 'limit' => 5, 'format' => 'json' ) ) );
 		} catch ( Superlig_Provider_Exception $e ) {
-			return '';
+			return array();
 		}
 		$ids = array_column( (array) ( $data['search'] ?? array() ), 'id' );
-		if ( ! $ids ) {
-			return '';
-		}
-		$values = implode( ' ', array_map( static fn( $i ) => 'wd:' . preg_replace( '/[^Q0-9]/', '', $i ), $ids ) );
-		try {
-			$rows = self::sparql(
-				'SELECT ?p ?dob (SAMPLE(?c) AS ?club) WHERE {
-					VALUES ?p { ' . $values . ' }
-					?p wdt:P106 wd:Q937857 .
-					OPTIONAL { ?p wdt:P569 ?dob }
-					OPTIONAL { ?p p:P54/ps:P54 ?c . FILTER(?c = wd:' . $club_qid . ') }
-				} GROUP BY ?p ?dob'
-			);
-		} catch ( Superlig_Provider_Exception $e ) {
-			return '';
-		}
-		$this_year = (int) wp_date( 'Y' );
-		foreach ( $ids as $id ) {
+		return array_values( array_filter( $ids, static fn( $i ) => is_string( $i ) && preg_match( '/^Q\d+$/', $i ) ) );
+	}
+
+	/**
+	 * Adayları tek sorguda doğrular: yalnızca futbolcular döner.
+	 *
+	 * @param string[] $ids      Adaylar.
+	 * @param string   $club_qid Kulüp.
+	 * @return array<string,array{0:bool,1:int}> QID → [kulüp kaydı var mı, doğum yılı].
+	 */
+	private static function validate( array $ids, string $club_qid ): array {
+		$out = array();
+		foreach ( array_chunk( $ids, 150 ) as $chunk ) {
+			try {
+				$rows = self::sparql(
+					'SELECT ?p (SAMPLE(?dob) AS ?d) (SAMPLE(?c) AS ?club) WHERE {
+						VALUES ?p { ' . implode( ' ', array_map( static fn( $i ) => 'wd:' . $i, $chunk ) ) . ' }
+						?p wdt:P106 wd:Q937857 .
+						OPTIONAL { ?p wdt:P569 ?dob }
+						OPTIONAL { ?p p:P54/ps:P54 ?c . FILTER(?c = wd:' . $club_qid . ') }
+					} GROUP BY ?p'
+				);
+			} catch ( Superlig_Provider_Exception $e ) {
+				continue;
+			}
 			foreach ( $rows as $r ) {
-				if ( substr( strrchr( $r['p'], '/' ), 1 ) !== $id ) {
-					continue;
-				}
-				$club_ok = ! empty( $r['club'] );
-				$born    = isset( $r['dob'] ) ? (int) substr( $r['dob'], 0, 4 ) : 0;
-				$age_ok  = $age > 0 && $born > 0 && abs( ( $this_year - $born ) - $age ) <= 1;
-				if ( $club_ok || $age_ok ) {
-					return $id;
-				}
+				$out[ substr( strrchr( $r['p'], '/' ), 1 ) ] = array( ! empty( $r['club'] ), isset( $r['d'] ) ? (int) substr( $r['d'], 0, 4 ) : 0 );
 			}
 		}
-		return '';
+		return $out;
 	}
 
 	/**

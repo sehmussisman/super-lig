@@ -85,6 +85,7 @@ function superlig_deactivate(): void {
 	wp_clear_scheduled_hook( Superlig_Sync::HOOK );
 	wp_clear_scheduled_hook( Superlig_Wiki::HOOK );
 	wp_clear_scheduled_hook( Superlig_Players::HOOK );
+	wp_clear_scheduled_hook( 'superlig_players_once' );
 	flush_rewrite_rules( false );
 }
 register_deactivation_hook( SUPERLIG_FILE, 'superlig_deactivate' );

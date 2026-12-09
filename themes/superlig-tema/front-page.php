@@ -98,6 +98,9 @@ $superlig_leader   = $superlig_table[0] ?? null;
 		<a class="sahne__asagi" href="#lig-merkezi"><span><?php esc_html_e( 'Lig merkezi', 'superlig' ); ?></span><span aria-hidden="true">↓</span></a>
 	</section>
 
+	<!-- ================= KULÜP VİTRİNİ (kaydırmaya bağlı) ================= -->
+	<?php get_template_part( 'template-parts/sergi', null, array( 'teams' => $superlig_teams ) ); ?>
+
 	<!-- ================= LİG MERKEZİ ================= -->
 	<div id="lig-merkezi" class="lig-merkezi">
 

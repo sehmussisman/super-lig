@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.5.1' );
+define( 'SUPERLIG_THEME_VERSION', '0.7.0' );
 
 /**
  * Tema özelliklerini açar.
@@ -71,6 +71,9 @@ function superlig_theme_assets(): void {
 		$handle = is_front_page() ? 'superlig-harita3d' : 'superlig-stadyum3d';
 		$file   = is_front_page() ? 'js/harita3d.js' : 'js/stadyum3d.js';
 		wp_enqueue_script( $handle, $uri . $file, array( 'maplibre' ), $ver, $defer );
+		if ( is_front_page() ) {
+			wp_enqueue_script( 'superlig-sergi', $uri . 'js/sergi.js', array(), $ver, $defer );
+		}
 		wp_add_inline_script(
 			$handle,
 			'window.SUPERLIG_MAP = ' . wp_json_encode(

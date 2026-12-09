@@ -45,6 +45,7 @@ while ( have_posts() ) :
 
 		<header class="kulup-hero">
 			<span class="kulup-hero__serit" aria-hidden="true"></span>
+			<p class="kulup-hero__dev" aria-hidden="true"><?php echo esc_html( $superlig_team['ad'] ); ?></p>
 			<div class="container kulup-hero__inner">
 				<div class="kulup-hero__kimlik belir">
 					<span data-vt-sabit style="view-transition-name:kulup-rozet"><?php superlig_theme_badge( $superlig_team, 'buyuk' ); ?></span>

@@ -78,7 +78,18 @@ class Superlig_Admin {
 			wp_die( esc_html__( 'Yetkiniz yok.', 'superlig' ), 403 );
 		}
 		check_admin_referer( 'superlig_players' );
-		set_transient( 'superlig_admin_notice', Superlig_Players::run(), 60 );
+		// Uzun iş (birkaç dakika): sayfa beklemesin, arka planda (WP-Cron) çalışsın.
+		if ( ! wp_next_scheduled( 'superlig_players_once' ) ) {
+			wp_schedule_single_event( time(), 'superlig_players_once' );
+		}
+		set_transient(
+			'superlig_admin_notice',
+			array(
+				'ok'      => true,
+				'message' => __( 'Oyuncu profilleri arka planda güncelleniyor; birkaç dakika sonra bu sayfayı yenileyin.', 'superlig' ),
+			),
+			60
+		);
 		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::SLUG ) );
 		exit;
 	}

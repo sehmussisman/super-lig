@@ -244,6 +244,10 @@ sezon transferleri + TFF harcama limitleri (tr "{sezon} Süper Lig transferleri"
 Transfermarkt'ın kendi sayfasına bağlantı verilir. **Oyuncu profilleri** (`Superlig_Players`, `sl_player_profiles`, şema 5,
 `wp superlig oyuncular`, haftalık cron, panelde düğme): Wikidata'dan doğum tarihi, kariyer (P54 + P580/P582), Commons fotoğrafı.
 Eşleştirme önce kulübün Wikidata oyuncu listesi, sonra ad araması (futbolcu + kulüp kaydı veya yaş tutmalı).
+**Kaydırmaya bağlı hareket (2026-12-09, Şehmus'un örnek videosu):** ana sayfada "Kulüp sergisi" (`template-parts/sergi.php`,
+`assets/js/sergi.js`): sabitlenen sahne, armalar yay üzerinde döner, zemin aktif kulübün DÜZ rengine geçer (gradyan yok),
+arkada dev içi boş kulüp adı. Kulüp sayfasında CSS `animation-timeline` (desteklemeyen tarayıcıda hareketsiz).
+Hareket azaltılmışsa veya JS yoksa yatay kaydırılan düz kart listesi.
 Kalanlar: API-Football adaptörü (isteğe bağlı), `/transferler`, Avrupa başarıları satır ekleyici,
 Chart.js grafiği, Faz 6.5 sayfaları, Faz 7 araçları, Faz 8. Bazı CSS ölçüleri (grid minmax, sabit px) henüz token değil.
 
