@@ -102,7 +102,9 @@ super-lig/                      (depo: C:\Users\USER\OneDrive\Belgeler\GitHub\su
 
 ### Görseller
 
-- Varsayılan: kulüp renkli **monogram rozet**. Oyuncu fotoğrafı YOK; baş harf monogramı (KVKK ve telif).
+- Varsayılan: kulüp renkli **monogram rozet**. Oyuncu fotoğrafı yalnızca **Wikimedia Commons'taki serbest lisanslı** dosya
+  (Wikidata P18) ise gösterilir: bir kez indirilir (`uploads/superlig/oyuncular/{QID}.jpg`), fotoğrafçı + lisans atfıyla.
+  Commons'ta yoksa baş harf monogramı (Şehmus onayı 2026-12-09; başka kaynaktan fotoğraf YOK).
 - Ayarlarda "Armaları göster" (varsayılan kapalı). Açılırsa armalar bir kez indirilip yerelde önbelleğe alınır;
   ziyaretçi sağlayıcının sunucusuna gitmez. Dış görsel URL'lerinde yalnızca https.
 
@@ -182,6 +184,10 @@ noscript · uzun metin (uzun kulüp/oyuncu/sponsor adları taşmaz) · arama son
   ticari olmayan kullanım, atıf zorunlu) + arazi **AWS Terrain Tiles** (Terrarium DEM, açık veri) + gökyüzü/sis. Yakında
   vektör bina blokları kaybolur, gerçek fotoğraf görünür. IP'nin Esri ve AWS'ye de gittiği alt bilgide yazar.
   Proje ticarileşirse Esri koşulları yeniden değerlendirilmeli.
+  **Google Haritalar havası (2026-12-09):** iki mod — "Uydu" (tam parlak uydu + beyaz yol/yer adları, varsayılan) ve
+  "Harita" (OpenFreeMap Liberty stili); sol alttaki düğmeyle seçilir, tercih `localStorage`'da. Genel görünüm düz ve kuzey yukarıda;
+  arazi yalnızca genel görünümde, stadyum yakın planında kapalı (yüksek rakımlı şehirlerde kamera sıçramasın).
+  Stadyum koordinatları OpenStreetMap stadyum alanının merkezinden (`koordinat_kaynagi`).
   Üstüne 81 ilin GeoJSON'u (`assets/geo/tr-iller.geojson`). İl–taksonomi eşleşmesi plaka koduyla.
 - Takımı olan iller vurgulu, olmayanlar sönük. İl üzerine gelince ipucunda il adı ve takım sayısı.
   İle tıklayınca `fitBounds` (400 ms), yan panelde o ilin kulüpleri (doğrudan kulübe bağlantılı).
@@ -234,7 +240,10 @@ Tema: 3D sahne ana sayfası (puan bandı, kayan sonuçlar, kulüp çekmecesi, si
 (en bilgi kutusu), tarihçe (tr giriş, CC BY-SA atıflı), Süper Lig / Türkiye Kupası / Süper Kupa sayı ve yılları (en tabloları),
 sezon transferleri + TFF harcama limitleri (tr "{sezon} Süper Lig transferleri"). Her değer kaynak adresi + tarihle saklanır.
 **Armalar açık** (Şehmus onayı): Wikipedia bilgi kutusundaki dosya bir kez indirilip `uploads/superlig/logos/{post_id}.png`.
-(ESPN logo sunucusu bu ağdan TLS hatası verdiği için kullanılmadı.) Piyasa değeri için ücretsiz/yasal kaynak yok: bölüm gösterilmez.
+(ESPN logo sunucusu bu ağdan TLS hatası verdiği için kullanılmadı.) Piyasa değeri için ücretsiz/yasal kaynak yok: değer kopyalanmaz; oyuncu penceresinde Wikidata P2446 kimliğiyle
+Transfermarkt'ın kendi sayfasına bağlantı verilir. **Oyuncu profilleri** (`Superlig_Players`, `sl_player_profiles`, şema 5,
+`wp superlig oyuncular`, haftalık cron, panelde düğme): Wikidata'dan doğum tarihi, kariyer (P54 + P580/P582), Commons fotoğrafı.
+Eşleştirme önce kulübün Wikidata oyuncu listesi, sonra ad araması (futbolcu + kulüp kaydı veya yaş tutmalı).
 Kalanlar: API-Football adaptörü (isteğe bağlı), `/transferler`, Avrupa başarıları satır ekleyici,
 Chart.js grafiği, Faz 6.5 sayfaları, Faz 7 araçları, Faz 8. Bazı CSS ölçüleri (grid minmax, sabit px) henüz token değil.
 

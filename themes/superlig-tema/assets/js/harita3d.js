@@ -80,112 +80,160 @@
 	let selected = null;
 	let orbiting = false;
 	let hoverPlaka = null;
+	let geoData = null;
 
 	/* ================= Harita stili (tokens.css renkleriyle) ================= */
 
+	/** Google "Uydu" görünümü gibi: tam parlak uydu + beyaz yol ve yer adları + gerçek arazi. */
 	function style() {
-		const c = {
-			land: tok('--map-land') || '#0B1220',
-			building: tok('--map-building') || '#1A2A4C',
-			buildingTop: tok('--map-building-top') || '#30467A',
-			label: tok('--color-text') || '#E2E8F0',
-			halo: tok('--color-bg') || '#0B1220',
-			sky: tok('--map-sky') || '#0B1A33',
-			horizon: tok('--map-horizon') || '#3A5A8C',
-		};
+		const halo = 'rgba(0,0,0,0.75)';
+		const name = ['coalesce', ['get', 'name:tr'], ['get', 'name']];
 		return {
 			version: 8,
 			glyphs: cfg.glyphs,
 			sources: {
-				// Gerçek uydu görüntüsü (Esri World Imagery).
-				uydu: {
-					type: 'raster',
-					tiles: [cfg.imagery],
-					tileSize: 256,
-					maxzoom: 19,
-					attribution: cfg.imageryAttribution,
-				},
-				// Gerçek arazi yüksekliği (AWS Open Data, Terrarium).
-				dem: {
-					type: 'raster-dem',
-					tiles: [cfg.dem],
-					tileSize: 256,
-					maxzoom: 14,
-					encoding: 'terrarium',
-					attribution: cfg.demAttribution,
-				},
+				uydu: { type: 'raster', tiles: [cfg.imagery], tileSize: 256, maxzoom: 19, attribution: cfg.imageryAttribution },
+				dem: { type: 'raster-dem', tiles: [cfg.dem], tileSize: 256, maxzoom: 14, encoding: 'terrarium', attribution: cfg.demAttribution },
 				omt: { type: 'vector', url: cfg.tiles, attribution: cfg.attribution },
 			},
 			sky: {
-				'sky-color': c.sky,
-				'horizon-color': c.horizon,
-				'fog-color': c.land,
-				'sky-horizon-blend': 0.6,
-				'horizon-fog-blend': 0.7,
-				'fog-ground-blend': 0.85,
-				'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 4, 0.9, 12, 0.3],
+				'sky-color': '#7DB4E6',
+				'horizon-color': '#D7E7F5',
+				'fog-color': '#D7E7F5',
+				'sky-horizon-blend': 0.5,
+				'horizon-fog-blend': 0.6,
+				'fog-ground-blend': 0.92,
+				'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 4, 0.8, 12, 0.2],
 			},
 			layers: [
-				{ id: 'zemin', type: 'background', paint: { 'background-color': c.land } },
+				{ id: 'zemin', type: 'background', paint: { 'background-color': '#0E1A10' } },
+				{ id: 'uydu', type: 'raster', source: 'uydu', paint: { 'raster-fade-duration': reduce ? 0 : 300 } },
 				{
-					id: 'uydu',
-					type: 'raster',
-					source: 'uydu',
-					paint: {
-						// Ülke görünümünde "gece" tonu, stadyuma yaklaştıkça gerçek renkler.
-						'raster-brightness-max': ['interpolate', ['linear'], ['zoom'], 5, 0.42, 10, 0.7, 14, 0.95],
-						'raster-saturation': ['interpolate', ['linear'], ['zoom'], 5, -0.45, 12, -0.05],
-						'raster-contrast': 0.08,
-						'raster-fade-duration': reduce ? 0 : 300,
-					},
-				},
-				{
-					id: 'rolyef',
-					type: 'hillshade',
-					source: 'dem',
-					maxzoom: 13,
-					paint: {
-						'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 5, 0.55, 12, 0.15],
-						'hillshade-shadow-color': '#02060D',
-						'hillshade-highlight-color': '#7C93BD',
-						'hillshade-accent-color': '#0B1220',
-					},
-				},
-				{
-					id: 'bina-3d',
-					type: 'fill-extrusion',
+					id: 'yol',
+					type: 'line',
 					source: 'omt',
-					'source-layer': 'building',
-					minzoom: 13,
-					maxzoom: 15.6,
-					filter: ['!', ['has', 'hide_3d']],
+					'source-layer': 'transportation',
+					minzoom: 9,
+					filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]],
 					paint: {
-						'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, c.building, 40, c.buildingTop],
-						'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
-						'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-						// Yakında gerçek fotoğraf öne çıksın diye kaybolur.
-						'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.75, 15.5, 0],
+						'line-color': '#FFF6C9',
+						'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 14, 1.6, 18, 4],
+						'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.35, 15, 0.55],
 					},
 				},
 				{
-					id: 'sehir-adi',
+					id: 'yol-adi',
+					type: 'symbol',
+					source: 'omt',
+					'source-layer': 'transportation_name',
+					minzoom: 14,
+					layout: { 'symbol-placement': 'line', 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
+					paint: { 'text-color': '#FFFFFF', 'text-halo-color': halo, 'text-halo-width': 1.4 },
+				},
+				{
+					id: 'yer-adi',
 					type: 'symbol',
 					source: 'omt',
 					'source-layer': 'place',
-					minzoom: 5.5,
-					maxzoom: 11,
-					filter: ['in', ['get', 'class'], ['literal', ['city']]],
+					filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'suburb', 'neighbourhood']]],
 					layout: {
-						'text-field': ['coalesce', ['get', 'name:tr'], ['get', 'name']],
-						'text-font': ['Noto Sans Regular'],
-						'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 13],
-						'text-letter-spacing': 0.1,
-						'text-transform': 'uppercase',
+						'text-field': name,
+						'text-font': ['Noto Sans Bold'],
+						'text-size': ['interpolate', ['linear'], ['zoom'], 5, ['match', ['get', 'class'], 'city', 12, 9], 12, ['match', ['get', 'class'], 'city', 18, 13]],
 					},
-					paint: { 'text-color': c.label, 'text-halo-color': c.halo, 'text-halo-width': 1.6, 'text-opacity': 0.8 },
+					paint: { 'text-color': '#FFFFFF', 'text-halo-color': halo, 'text-halo-width': 1.6 },
+				},
+				{
+					id: 'tesis-adi',
+					type: 'symbol',
+					source: 'omt',
+					'source-layer': 'poi',
+					minzoom: 15,
+					filter: ['==', ['get', 'class'], 'stadium'],
+					layout: { 'text-field': name, 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-offset': [0, 2.4] },
+					paint: { 'text-color': '#FFFFFF', 'text-halo-color': halo, 'text-halo-width': 1.8 },
 				},
 			],
 		};
+	}
+
+	/** Mod: 'uydu' (varsayılan) veya 'harita' (OpenFreeMap Liberty, Google Haritalar benzeri). */
+	let mode = 'uydu';
+	try {
+		mode = localStorage.getItem('sl-harita-modu') === 'harita' ? 'harita' : 'uydu';
+	} catch (e) {
+		mode = 'uydu';
+	}
+	const styleFor = (m) => (m === 'harita' ? cfg.mapStyle : style());
+
+	/** Stil her yüklendiğinde: il katmanları + (uyduda) gerçek arazi. */
+	/** Arazi yalnızca uyduda ve geniş görünümde; stadyum yakın planında kapalı (yüksek rakımlı şehirlerde kamera sıçramasın). */
+	function terrain(on) {
+		if (!map) return;
+		if (on && mode === 'uydu' && map.getSource('dem')) map.setTerrain({ source: 'dem', exaggeration: 1.25 });
+		else map.setTerrain(null);
+	}
+
+	function addOverlays() {
+		const sat = mode === 'uydu';
+		terrain(!selected);
+		if (!map.getSource('iller')) map.addSource('iller', { type: 'geojson', data: geoData, promoteId: 'number' });
+		const firstSymbol = (map.getStyle().layers || []).find((l) => l.type === 'symbol');
+		if (!map.getLayer('il-dolgu')) {
+			map.addLayer(
+				{
+					id: 'il-dolgu',
+					type: 'fill',
+					source: 'iller',
+					maxzoom: 11,
+					paint: {
+						'fill-color': sat ? '#FFFFFF' : '#1A73E8',
+						'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], sat ? 0.16 : 0.1, 0],
+					},
+				},
+				firstSymbol ? firstSymbol.id : undefined
+			);
+		}
+		if (!map.getLayer('il-sinir')) {
+			map.addLayer(
+				{
+					id: 'il-sinir',
+					type: 'line',
+					source: 'iller',
+					maxzoom: 12,
+					paint: {
+						'line-color': sat ? '#FFFFFF' : '#9AA0A6',
+						'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.6, 9, 1.4],
+						'line-opacity': ['interpolate', ['linear'], ['zoom'], 5, sat ? 0.55 : 0.8, 11, 0],
+						'line-dasharray': sat ? [1] : [3, 2],
+					},
+				},
+				firstSymbol ? firstSymbol.id : undefined
+			);
+		}
+		stage.dataset.mod = mode;
+	}
+
+	function setMode(next) {
+		if (next === mode || !map) return;
+		mode = next;
+		try {
+			localStorage.setItem('sl-harita-modu', mode);
+		} catch (e) {
+			/* Gizli sekme: hatırlamadan devam. */
+		}
+		map.setStyle(styleFor(mode), { diff: false });
+		map.once('style.load', addOverlays);
+		updateModeButton();
+	}
+
+	function updateModeButton() {
+		const btn = stage.querySelector('[data-mod-dugme]');
+		if (!btn) return;
+		const other = mode === 'uydu' ? 'harita' : 'uydu';
+		btn.dataset.hedef = other;
+		btn.querySelector('[data-mod-ad]').textContent = other === 'uydu' ? 'Uydu' : 'Harita';
+		btn.setAttribute('aria-label', other === 'uydu' ? 'Uydu görünümüne geç' : 'Harita görünümüne geç');
 	}
 
 	/* ================= İşaretler ================= */
@@ -314,8 +362,9 @@
 
 	function overview(animate = true) {
 		stopOrbit();
+		terrain(true);
 		const cam = map.cameraForBounds(TURKEY, { padding: padding() });
-		const opts = { ...cam, pitch: 32, bearing: -6, padding: 0 };
+		const opts = { ...cam, pitch: 0, bearing: 0, padding: 0 };
 		if (!animate || reduce) map.jumpTo(opts);
 		else map.flyTo({ ...opts, duration: 1800, essential: true });
 	}
@@ -350,6 +399,7 @@
 		// Her kulübe kendi açısı: deterministik "sinematik" giriş.
 		const bearing = ((club.id * 47) % 120) - 60;
 		stage.classList.add('sahne--secili');
+		terrain(false);
 		const side = window.innerWidth >= 768 ? { top: 0, bottom: 0, left: 0, right: 400 } : { top: 0, bottom: 260, left: 0, right: 0 };
 		fly({ center: [club.stadyum.lng, club.stadyum.lat], zoom: 16.3, pitch: 64, bearing, padding: side, speed: 0.9, curve: 1.6 });
 		map.once('moveend', () => {
@@ -522,7 +572,7 @@
 			btn.type = 'button';
 			btn.append(
 				el('span', 'bant__sira num', r.sira),
-				el('span', 'bant__renk'),
+				r.kulup ? badge(r.kulup, 'rozet--mini') : el('span', 'bant__renk'),
 				el('span', 'bant__ad', r.ad),
 				el('span', 'bant__puan num', r.puan)
 			);
@@ -573,6 +623,7 @@
 			if (!dRes.ok || !gRes.ok) throw new Error('http');
 			const data = await dRes.json();
 			geo = await gRes.json();
+			geoData = geo;
 			clubs = (data.kulupler || []).filter((c) => c.stadyum && typeof c.stadyum.lat === 'number');
 			league = data.lig || {};
 		} catch (e) {
@@ -582,7 +633,7 @@
 
 		map = new ml.Map({
 			container: stage.querySelector('[data-harita]'),
-			style: style(),
+			style: styleFor(mode),
 			bounds: TURKEY,
 			fitBoundsOptions: { padding: padding() },
 			pitch: 0,
@@ -608,39 +659,7 @@
 		map.scrollZoom.setWheelZoomRate(1 / 300);
 
 		map.on('load', () => {
-			// Gerçek arazi: dağlar ve vadiler 3D.
-			map.setTerrain({ source: 'dem', exaggeration: 1.35 });
-			const plakas = new Set(clubs.map((c) => c.stadyum.il_plaka));
-			map.addSource('iller', { type: 'geojson', data: geo, promoteId: 'number' });
-			map.addLayer({
-				id: 'il-dolgu',
-				type: 'fill',
-				source: 'iller',
-				maxzoom: 11,
-				paint: {
-					'fill-color': [
-						'case',
-						['boolean', ['feature-state', 'hover'], false],
-						tok('--map-province-hover') || '#22355E',
-						// Takımı olan il aydınlık (uydu görünür), olmayan karartılmış.
-						['in', ['get', 'number'], ['literal', [...plakas]]],
-						'rgba(0,0,0,0)',
-						tok('--map-province') || '#13203D',
-					],
-					'fill-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.55, 9, 0.2, 11, 0],
-				},
-			}, 'bina-3d');
-			map.addLayer({
-				id: 'il-sinir',
-				type: 'line',
-				source: 'iller',
-				maxzoom: 12,
-				paint: {
-					'line-color': tok('--map-border') || '#33507F',
-					'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 9, 1.2],
-					'line-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0.9, 11, 0],
-				},
-			});
+			addOverlays();
 
 			// İl üzerinde gezinme: ipucu + vurgu.
 			const tip = new ml.Popup({ closeButton: false, closeOnClick: false, className: 'il-ipucu', offset: 12 });
@@ -690,7 +709,7 @@
 
 			// Açılış: yavaşça eğilen kamera.
 			if (!reduce) {
-				setTimeout(() => map.easeTo({ pitch: 32, bearing: -6, duration: 2600, easing: (t) => 1 - Math.pow(1 - t, 3) }), 250);
+
 			}
 		});
 
@@ -715,6 +734,8 @@
 		stage.querySelector('[data-turkiye]')?.addEventListener('click', clearSelection);
 	}
 
+	stage.querySelector('[data-mod-dugme]')?.addEventListener('click', (e) => setMode(e.currentTarget.dataset.hedef));
+	updateModeButton();
 	stage.querySelector('[data-tekrar]')?.addEventListener('click', () => window.location.reload());
 	boot();
 })();

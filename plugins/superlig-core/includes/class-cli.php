@@ -205,4 +205,20 @@ class Superlig_CLI {
 		$r = Superlig_Wiki::run();
 		$r['ok'] ? WP_CLI::success( $r['message'] ) : WP_CLI::warning( $r['message'] );
 	}
+
+	/**
+	 * Oyuncu profillerini (fotoğraf, doğum tarihi, kariyer) Wikidata'dan günceller.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp superlig oyuncular
+	 *
+	 * @param array<int,string>    $args  Argümanlar.
+	 * @param array<string,string> $assoc Seçenekler.
+	 * @return void
+	 */
+	public function oyuncular( array $args, array $assoc ): void {
+		$r = Superlig_Players::run();
+		$r['ok'] ? WP_CLI::success( $r['message'] ) : WP_CLI::warning( $r['message'] );
+	}
 }

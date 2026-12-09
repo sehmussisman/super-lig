@@ -32,7 +32,10 @@ $superlig_leader   = $superlig_table[0] ?? null;
 	<!-- ================= 3D SAHNE ================= -->
 	<section class="sahne" data-sahne data-durum="yukleniyor" aria-labelledby="sahne-baslik">
 		<div class="sahne__harita" data-harita role="region" aria-label="<?php esc_attr_e( 'Süper Lig stadyumlarının 3 boyutlu haritası. İşaretler arasında Tab ile gezinin, Enter ile stadyuma uçun.', 'superlig' ); ?>"></div>
-		<div class="sahne__vinyet" aria-hidden="true"></div>
+		<button type="button" class="mod-dugme" data-mod-dugme data-hedef="harita" aria-label="<?php esc_attr_e( 'Harita görünümüne geç', 'superlig' ); ?>">
+			<span class="mod-dugme__onizleme" aria-hidden="true"></span>
+			<span data-mod-ad><?php esc_html_e( 'Harita', 'superlig' ); ?></span>
+		</button>
 
 		<header class="sahne__baslik">
 			<p class="canli">
@@ -58,7 +61,11 @@ $superlig_leader   = $superlig_table[0] ?? null;
 							<li class="bant__satir" style="--i:<?php echo (int) $superlig_i; ?>;<?php echo $superlig_r['kulup'] ? superlig_theme_club_style( $superlig_r['kulup'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr ile döner. ?>">
 								<a class="bant__dugme" href="<?php echo esc_url( $superlig_r['kulup']['url'] ?? '#' ); ?>">
 									<span class="bant__sira num"><?php echo (int) $superlig_r['sira']; ?></span>
-									<span class="bant__renk"></span>
+									<?php if ( $superlig_r['kulup'] ) : ?>
+										<?php superlig_theme_badge( $superlig_r['kulup'], 'mini' ); ?>
+									<?php else : ?>
+										<span class="bant__renk"></span>
+									<?php endif; ?>
 									<span class="bant__ad"><?php echo esc_html( $superlig_r['ad'] ); ?></span>
 									<span class="bant__puan num"><?php echo (int) $superlig_r['puan']; ?></span>
 								</a>

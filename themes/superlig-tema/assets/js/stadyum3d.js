@@ -60,7 +60,6 @@
 		};
 		['mousedown', 'touchstart', 'wheel'].forEach((e) => box.addEventListener(e, stop, { passive: true }));
 		map.on('load', () => {
-			map.setTerrain({ source: 'dem', exaggeration: 1.2 });
 			box.classList.add('is-hazir');
 			if (!spin) return;
 			let last = performance.now();

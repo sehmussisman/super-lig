@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.3.3' );
+define( 'SUPERLIG_THEME_VERSION', '0.5.1' );
 
 /**
  * Tema özelliklerini açar.
@@ -79,6 +79,8 @@ function superlig_theme_assets(): void {
 					'geoUrl'      => esc_url_raw( $uri . 'geo/tr-iller.geojson' ),
 					// Harita karoları (görsel altlık): OpenFreeMap, OSM verisi. Veri değil, sadece görüntü.
 					'tiles'       => 'https://tiles.openfreemap.org/planet',
+					// "Harita" modu: OpenFreeMap Liberty (Google Haritalar benzeri açık stil, 3D binalar).
+					'mapStyle'    => 'https://tiles.openfreemap.org/styles/liberty',
 					'glyphs'      => 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
 					'attribution' => '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
 					// Uydu görüntüsü: Esri World Imagery (anahtarsız, ticari olmayan kullanım, atıf zorunlu).
@@ -97,6 +99,7 @@ function superlig_theme_assets(): void {
 	if ( is_singular( 'takim' ) ) {
 		wp_enqueue_script( 'superlig-sekmeler', $uri . 'js/sekmeler.js', array(), $ver, $defer );
 		wp_enqueue_script( 'superlig-tablo', $uri . 'js/tablo.js', array(), $ver, $defer );
+		wp_enqueue_script( 'superlig-oyuncu', $uri . 'js/oyuncu.js', array(), $ver, $defer );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'superlig_theme_assets' );

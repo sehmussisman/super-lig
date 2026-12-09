@@ -15,7 +15,7 @@ class Superlig_DB {
 	/**
 	 * Şema sürümü. Tablo yapısı değişince artırılır.
 	 */
-	const SCHEMA_VERSION = '3';
+	const SCHEMA_VERSION = '5';
 
 	/**
 	 * Kayıtlı şema sürümü eskiyse tabloları kurar/günceller ve adresleri yeniler.
@@ -149,6 +149,26 @@ class Superlig_DB {
 ) $charset;";
 
 		// Piyasa değerleri: ELLE girilir; senkronizasyon bu tabloya dokunmaz.
+		$sql[] = "CREATE TABLE {$p}player_profiles (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  provider varchar(32) NOT NULL,
+  player_id varchar(32) NOT NULL,
+  qid varchar(16) NOT NULL DEFAULT '',
+  tm_id varchar(16) NOT NULL DEFAULT '',
+  birth_date date DEFAULT NULL,
+  photo varchar(191) NOT NULL DEFAULT '',
+  photo_credit varchar(255) NOT NULL DEFAULT '',
+  photo_license varchar(64) NOT NULL DEFAULT '',
+  photo_license_url varchar(191) NOT NULL DEFAULT '',
+  photo_page varchar(255) NOT NULL DEFAULT '',
+  career longtext NULL,
+  match_method varchar(16) NOT NULL DEFAULT '',
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY provider_player (provider,player_id),
+  KEY qid (qid)
+) $charset;";
+
 		$sql[] = "CREATE TABLE {$p}market_values (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   provider varchar(32) NOT NULL,
@@ -175,6 +195,6 @@ class Superlig_DB {
 	public static function tables(): array {
 		global $wpdb;
 		$p = $wpdb->prefix . 'sl_';
-		return array( $p . 'standings', $p . 'fixtures', $p . 'players', $p . 'transfers', $p . 'market_values' );
+		return array( $p . 'standings', $p . 'fixtures', $p . 'players', $p . 'transfers', $p . 'market_values', $p . 'player_profiles' );
 	}
 }

@@ -1,367 +1,367 @@
 {
- "sezon": "2026-27",
- "erisim_tarihi": "2026-12-09",
- "not": "Wikidata/Wikipedia'dan otomatik alındı. Yayından önce resmi kaynaklarla (TFF, kulüp siteleri, OSM) doğrulanmalı.",
- "kulupler": [
-  {
-   "ad": "Alanyaspor",
-   "kisa_ad": "ALN",
-   "kurulus_yili": 1948,
-   "renk_1": "#FFA500",
-   "renk_2": "#008000",
-   "wikidata": "Q1636019",
-   "kaynak": "Wikidata Q1636019 (kuruluş), tr.wikipedia 'Alanyaspor' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Alanya Oba Stadyumu",
-    "plaka": 7,
-    "lat": 36.5626,
-    "lng": 32.0791,
-    "kapasite": 9789,
-    "acilis_yili": 2011,
-    "wikidata": "Q12808383",
-    "koordinat_kaynagi": "Wikidata Q12808383 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Amed SFK",
-   "kisa_ad": "AMD",
-   "kurulus_yili": 1990,
-   "renk_1": "#008000",
-   "renk_2": "#FF0000",
-   "wikidata": "Q1231804",
-   "kaynak": "Wikidata Q1231804 (kuruluş), tr.wikipedia 'Amed SFK' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Diyarbakır Stadyumu",
-    "plaka": 21,
-    "lat": 37.942,
-    "lng": 40.12,
-    "kapasite": 30480,
-    "acilis_yili": 2018,
-    "wikidata": "Q20988336",
-    "koordinat_kaynagi": "Wikidata Q20988336 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Başakşehir",
-   "kisa_ad": "İBFK",
-   "kurulus_yili": 2014,
-   "renk_1": "#FFA500",
-   "renk_2": "#000080",
-   "wikidata": "Q857938",
-   "kaynak": "Wikidata Q857938 (kuruluş), tr.wikipedia 'İstanbul Başakşehir FK' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Başakşehir Fatih Terim Stadyumu",
-    "plaka": 34,
-    "lat": 41.1228,
-    "lng": 28.8087,
-    "kapasite": 17067,
-    "acilis_yili": 2014,
-    "wikidata": "Q17182993",
-    "koordinat_kaynagi": "Wikidata Q17182993 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Beşiktaş",
-   "kisa_ad": "BJK",
-   "kurulus_yili": 1903,
-   "renk_1": "#000000",
-   "renk_2": "#FFFFFF",
-   "wikidata": "Q172567",
-   "kaynak": "Wikidata Q172567 (kuruluş), tr.wikipedia 'Beşiktaş (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Beşiktaş Stadyumu",
-    "plaka": 34,
-    "lat": 41.039167,
-    "lng": 28.994167,
-    "kapasite": 42684,
-    "acilis_yili": 2016,
-    "wikidata": "Q14914703",
-    "koordinat_kaynagi": "Wikidata Q14914703 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Çorum FK",
-   "kisa_ad": "ÇOR",
-   "kurulus_yili": 1997,
-   "renk_1": "#FF0000",
-   "renk_2": "#000000",
-   "wikidata": "Q19613395",
-   "kaynak": "Wikidata Q19613395 (kuruluş), tr.wikipedia 'Çorum FK' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Çorum Şehir Stadyumu",
-    "plaka": 19,
-    "lat": 40.53453,
-    "lng": 34.92282,
-    "kapasite": 13119,
-    "acilis_yili": null,
-    "wikidata": "Q109452443",
-    "koordinat_kaynagi": "Wikidata Q109452443 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Erzurumspor FK",
-   "kisa_ad": "ERZ",
-   "kurulus_yili": 2005,
-   "renk_1": "#0000FF",
-   "renk_2": "#FFFFFF",
-   "wikidata": "Q2426819",
-   "kaynak": "Wikidata Q2426819 (kuruluş), tr.wikipedia 'Erzurumspor FK' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Kâzım Karabekir Stadyumu",
-    "plaka": 25,
-    "lat": 39.911,
-    "lng": 41.238,
-    "kapasite": 20347,
-    "acilis_yili": 1968,
-    "wikidata": "Q6381835",
-    "koordinat_kaynagi": "Wikidata Q6381835 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Eyüpspor",
-   "kisa_ad": "EYP",
-   "kurulus_yili": 1919,
-   "renk_1": "#65539D",
-   "renk_2": "#E5D100",
-   "wikidata": "Q118919",
-   "kaynak": "Wikidata Q118919 (kuruluş), tr.wikipedia 'Eyüpspor' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Necmi Kadıoğlu Stadyumu",
-    "plaka": 34,
-    "lat": 41.024167,
-    "lng": 28.697778,
-    "kapasite": 4274,
-    "acilis_yili": 2012,
-    "wikidata": "Q109256863",
-    "koordinat_kaynagi": "Wikidata Q109256863 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Fenerbahçe",
-   "kisa_ad": "FB",
-   "kurulus_yili": 1907,
-   "renk_1": "#FFED00",
-   "renk_2": "#002D72",
-   "wikidata": "Q6601875",
-   "kaynak": "Wikidata Q6601875 (kuruluş), tr.wikipedia 'Fenerbahçe (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Şükrü Saracoğlu Stadyumu",
-    "plaka": 34,
-    "lat": 40.9875,
-    "lng": 29.036667,
-    "kapasite": 47911,
-    "acilis_yili": 1908,
-    "wikidata": "Q222865",
-    "koordinat_kaynagi": "Wikidata Q222865 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Galatasaray",
-   "kisa_ad": "GS",
-   "kurulus_yili": 1905,
-   "renk_1": "#FFB300",
-   "renk_2": "#A32638",
-   "wikidata": "Q495299",
-   "kaynak": "Wikidata Q495299 (kuruluş), tr.wikipedia 'Galatasaray (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Rams Park",
-    "plaka": 34,
-    "lat": 41.103389,
-    "lng": 28.991,
-    "kapasite": 53387,
-    "acilis_yili": 2011,
-    "wikidata": "Q81492",
-    "koordinat_kaynagi": "Wikidata Q81492 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Gaziantep FK",
-   "kisa_ad": "GFK",
-   "kurulus_yili": 1988,
-   "renk_1": "#FF0000",
-   "renk_2": "#000000",
-   "wikidata": "Q824850",
-   "kaynak": "Wikidata Q824850 (kuruluş), tr.wikipedia 'Gaziantep FK' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Gaziantep Stadyumu",
-    "plaka": 27,
-    "lat": 37.123889,
-    "lng": 37.3825,
-    "kapasite": 30320,
-    "acilis_yili": 2017,
-    "wikidata": "Q17512849",
-    "koordinat_kaynagi": "Wikidata Q17512849 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Gençlerbirliği",
-   "kisa_ad": "GB",
-   "kurulus_yili": 1923,
-   "renk_1": "#FB090B",
-   "renk_2": "#000000",
-   "wikidata": "Q641373",
-   "kaynak": "Wikidata Q641373 (kuruluş), tr.wikipedia 'Gençlerbirliği SK' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Eryaman Stadyumu",
-    "plaka": 6,
-    "lat": 39.98,
-    "lng": 32.6139,
-    "kapasite": 20672,
-    "acilis_yili": 2019,
-    "wikidata": "Q28451127",
-    "koordinat_kaynagi": "Wikidata Q28451127 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Göztepe",
-   "kisa_ad": "GÖZ",
-   "kurulus_yili": 1925,
-   "renk_1": "#FFFF00",
-   "renk_2": "#FF0000",
-   "wikidata": "Q1423118",
-   "kaynak": "Wikidata Q1423118 (kuruluş), tr.wikipedia 'Göztepe (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Gürsel Aksel Stadyumu",
-    "plaka": 35,
-    "lat": 38.3969,
-    "lng": 27.0757,
-    "kapasite": 23376,
-    "acilis_yili": 2021,
-    "wikidata": "Q5995439",
-    "koordinat_kaynagi": "Wikidata Q5995439 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Kasımpaşa",
-   "kisa_ad": "KSM",
-   "kurulus_yili": 1921,
-   "renk_1": "#000080",
-   "renk_2": "#FFFFFF",
-   "wikidata": "Q138230",
-   "kaynak": "Wikidata Q138230 (kuruluş), tr.wikipedia 'Kasımpaşa SK' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Recep Tayyip Erdoğan Stadyumu",
-    "plaka": 34,
-    "lat": 41.032778,
-    "lng": 28.972222,
-    "kapasite": 13797,
-    "acilis_yili": 2005,
-    "wikidata": "Q1770357",
-    "koordinat_kaynagi": "Wikidata Q1770357 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Kocaelispor",
-   "kisa_ad": "KOC",
-   "kurulus_yili": 1966,
-   "renk_1": "#008000",
-   "renk_2": "#000000",
-   "wikidata": "Q513237",
-   "kaynak": "Wikidata Q513237 (kuruluş), tr.wikipedia 'Kocaelispor' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Kocaeli Stadyumu",
-    "plaka": 41,
-    "lat": 40.774722,
-    "lng": 30.0175,
-    "kapasite": 34829,
-    "acilis_yili": 2020,
-    "wikidata": "Q19611724",
-    "koordinat_kaynagi": "Wikidata Q19611724 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Konyaspor",
-   "kisa_ad": "KON",
-   "kurulus_yili": 1922,
-   "renk_1": "#008250",
-   "renk_2": "#FFFFFF",
-   "wikidata": "Q513840",
-   "kaynak": "Wikidata Q513840 (kuruluş), tr.wikipedia 'Konyaspor' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Konya Büyükşehir Belediye Stadyumu",
-    "plaka": 42,
-    "lat": 37.9462,
-    "lng": 32.4881,
-    "kapasite": 41135,
-    "acilis_yili": 2014,
-    "wikidata": "Q7009690",
-    "koordinat_kaynagi": "Wikidata Q7009690 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Çaykur Rizespor",
-   "kisa_ad": "RİZ",
-   "kurulus_yili": 1953,
-   "renk_1": "#00FF00",
-   "renk_2": "#0000FF",
-   "wikidata": "Q272712",
-   "kaynak": "Wikidata Q272712 (kuruluş), tr.wikipedia 'Çaykur Rizespor' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Yeni Rize Şehir Stadyumu",
-    "plaka": 53,
-    "lat": 41.042,
-    "lng": 40.5732,
-    "kapasite": 14879,
-    "acilis_yili": 2009,
-    "wikidata": "Q1420267",
-    "koordinat_kaynagi": "Wikidata Q1420267 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Samsunspor",
-   "kisa_ad": "SAM",
-   "kurulus_yili": 1965,
-   "renk_1": "#C70A0C",
-   "renk_2": "#FFFFFF",
-   "wikidata": "Q430107",
-   "kaynak": "Wikidata Q430107 (kuruluş), tr.wikipedia 'Samsunspor (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Samsun 19 Mayıs Stadyumu",
-    "plaka": 55,
-    "lat": 41.227778,
-    "lng": 36.4575,
-    "kapasite": 34346,
-    "acilis_yili": 2017,
-    "wikidata": "Q6099597",
-    "koordinat_kaynagi": "Wikidata Q6099597 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  },
-  {
-   "ad": "Trabzonspor",
-   "kisa_ad": "TS",
-   "kurulus_yili": 1967,
-   "renk_1": "#800000",
-   "renk_2": "#77B5FE",
-   "wikidata": "Q192641",
-   "kaynak": "Wikidata Q192641 (kuruluş), tr.wikipedia 'Trabzonspor (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
-   "stadyum": {
-    "ad": "Papara Park",
-    "plaka": 61,
-    "lat": 40.9987,
-    "lng": 39.6463,
-    "kapasite": 41061,
-    "acilis_yili": 2016,
-    "wikidata": "Q7012155",
-    "koordinat_kaynagi": "Wikidata Q7012155 (P625)",
-    "kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
-   }
-  }
- ]
+	"sezon": "2026-27",
+	"erisim_tarihi": "2026-12-09",
+	"not": "Wikidata/Wikipedia'dan otomatik alındı. Yayından önce resmi kaynaklarla (TFF, kulüp siteleri, OSM) doğrulanmalı.",
+	"kulupler": [
+		{
+			"ad": "Alanyaspor",
+			"kisa_ad": "ALN",
+			"kurulus_yili": 1948,
+			"renk_1": "#FFA500",
+			"renk_2": "#008000",
+			"wikidata": "Q1636019",
+			"kaynak": "Wikidata Q1636019 (kuruluş), tr.wikipedia 'Alanyaspor' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Alanya Oba Stadyumu",
+				"plaka": 7,
+				"lat": 36.562631,
+				"lng": 32.07917,
+				"kapasite": 9789,
+				"acilis_yili": 2011,
+				"wikidata": "Q12808383",
+				"koordinat_kaynagi": "OpenStreetMap relation/6970589 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Amed SFK",
+			"kisa_ad": "AMD",
+			"kurulus_yili": 1990,
+			"renk_1": "#008000",
+			"renk_2": "#FF0000",
+			"wikidata": "Q1231804",
+			"kaynak": "Wikidata Q1231804 (kuruluş), tr.wikipedia 'Amed SFK' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Diyarbakır Stadyumu",
+				"plaka": 21,
+				"lat": 37.943082,
+				"lng": 40.1203,
+				"kapasite": 30480,
+				"acilis_yili": 2018,
+				"wikidata": "Q20988336",
+				"koordinat_kaynagi": "OpenStreetMap way/674429982 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Başakşehir",
+			"kisa_ad": "İBFK",
+			"kurulus_yili": 2014,
+			"renk_1": "#FFA500",
+			"renk_2": "#000080",
+			"wikidata": "Q857938",
+			"kaynak": "Wikidata Q857938 (kuruluş), tr.wikipedia 'İstanbul Başakşehir FK' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Başakşehir Fatih Terim Stadyumu",
+				"plaka": 34,
+				"lat": 41.122793,
+				"lng": 28.808743,
+				"kapasite": 17067,
+				"acilis_yili": 2014,
+				"wikidata": "Q17182993",
+				"koordinat_kaynagi": "OpenStreetMap relation/11834405 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Beşiktaş",
+			"kisa_ad": "BJK",
+			"kurulus_yili": 1903,
+			"renk_1": "#000000",
+			"renk_2": "#FFFFFF",
+			"wikidata": "Q172567",
+			"kaynak": "Wikidata Q172567 (kuruluş), tr.wikipedia 'Beşiktaş (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Beşiktaş Stadyumu",
+				"plaka": 34,
+				"lat": 41.039459,
+				"lng": 28.994607,
+				"kapasite": 42684,
+				"acilis_yili": 2016,
+				"wikidata": "Q14914703",
+				"koordinat_kaynagi": "OpenStreetMap way/1328815936 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Çorum FK",
+			"kisa_ad": "ÇOR",
+			"kurulus_yili": 1997,
+			"renk_1": "#FF0000",
+			"renk_2": "#000000",
+			"wikidata": "Q19613395",
+			"kaynak": "Wikidata Q19613395 (kuruluş), tr.wikipedia 'Çorum FK' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Çorum Şehir Stadyumu",
+				"plaka": 19,
+				"lat": 40.53453,
+				"lng": 34.922726,
+				"kapasite": 13119,
+				"acilis_yili": null,
+				"wikidata": "Q109452443",
+				"koordinat_kaynagi": "OpenStreetMap relation/12078203 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Erzurumspor FK",
+			"kisa_ad": "ERZ",
+			"kurulus_yili": 2005,
+			"renk_1": "#0000FF",
+			"renk_2": "#FFFFFF",
+			"wikidata": "Q2426819",
+			"kaynak": "Wikidata Q2426819 (kuruluş), tr.wikipedia 'Erzurumspor FK' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Kâzım Karabekir Stadyumu",
+				"plaka": 25,
+				"lat": 39.911156,
+				"lng": 41.238111,
+				"kapasite": 20347,
+				"acilis_yili": 1968,
+				"wikidata": "Q6381835",
+				"koordinat_kaynagi": "OpenStreetMap way/231049506 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Eyüpspor",
+			"kisa_ad": "EYP",
+			"kurulus_yili": 1919,
+			"renk_1": "#65539D",
+			"renk_2": "#E5D100",
+			"wikidata": "Q118919",
+			"kaynak": "Wikidata Q118919 (kuruluş), tr.wikipedia 'Eyüpspor' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Necmi Kadıoğlu Stadyumu",
+				"plaka": 34,
+				"lat": 41.024324,
+				"lng": 28.697788,
+				"kapasite": 4274,
+				"acilis_yili": 2012,
+				"wikidata": "Q109256863",
+				"koordinat_kaynagi": "OpenStreetMap way/315614036 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Fenerbahçe",
+			"kisa_ad": "FB",
+			"kurulus_yili": 1907,
+			"renk_1": "#FFED00",
+			"renk_2": "#002D72",
+			"wikidata": "Q6601875",
+			"kaynak": "Wikidata Q6601875 (kuruluş), tr.wikipedia 'Fenerbahçe (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Şükrü Saracoğlu Stadyumu",
+				"plaka": 34,
+				"lat": 40.987632,
+				"lng": 29.036943,
+				"kapasite": 47911,
+				"acilis_yili": 1908,
+				"wikidata": "Q222865",
+				"koordinat_kaynagi": "OpenStreetMap way/66321024 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Galatasaray",
+			"kisa_ad": "GS",
+			"kurulus_yili": 1905,
+			"renk_1": "#FFB300",
+			"renk_2": "#A32638",
+			"wikidata": "Q495299",
+			"kaynak": "Wikidata Q495299 (kuruluş), tr.wikipedia 'Galatasaray (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Rams Park",
+				"plaka": 34,
+				"lat": 41.103378,
+				"lng": 28.990951,
+				"kapasite": 53387,
+				"acilis_yili": 2011,
+				"wikidata": "Q81492",
+				"koordinat_kaynagi": "OpenStreetMap way/342828509 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Gaziantep FK",
+			"kisa_ad": "GFK",
+			"kurulus_yili": 1988,
+			"renk_1": "#FF0000",
+			"renk_2": "#000000",
+			"wikidata": "Q824850",
+			"kaynak": "Wikidata Q824850 (kuruluş), tr.wikipedia 'Gaziantep FK' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Gaziantep Stadyumu",
+				"plaka": 27,
+				"lat": 37.124072,
+				"lng": 37.382245,
+				"kapasite": 30320,
+				"acilis_yili": 2017,
+				"wikidata": "Q17512849",
+				"koordinat_kaynagi": "OpenStreetMap way/1136385906 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Gençlerbirliği",
+			"kisa_ad": "GB",
+			"kurulus_yili": 1923,
+			"renk_1": "#FB090B",
+			"renk_2": "#000000",
+			"wikidata": "Q641373",
+			"kaynak": "Wikidata Q641373 (kuruluş), tr.wikipedia 'Gençlerbirliği SK' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Eryaman Stadyumu",
+				"plaka": 6,
+				"lat": 40.011587,
+				"lng": 32.502394,
+				"kapasite": 20672,
+				"acilis_yili": 2019,
+				"wikidata": "Q28451127",
+				"koordinat_kaynagi": "OpenStreetMap way/302447666 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Göztepe",
+			"kisa_ad": "GÖZ",
+			"kurulus_yili": 1925,
+			"renk_1": "#FFFF00",
+			"renk_2": "#FF0000",
+			"wikidata": "Q1423118",
+			"kaynak": "Wikidata Q1423118 (kuruluş), tr.wikipedia 'Göztepe (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Gürsel Aksel Stadyumu",
+				"plaka": 35,
+				"lat": 38.396759,
+				"lng": 27.075805,
+				"kapasite": 23376,
+				"acilis_yili": 2021,
+				"wikidata": "Q5995439",
+				"koordinat_kaynagi": "OpenStreetMap relation/12154263 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Kasımpaşa",
+			"kisa_ad": "KSM",
+			"kurulus_yili": 1921,
+			"renk_1": "#000080",
+			"renk_2": "#FFFFFF",
+			"wikidata": "Q138230",
+			"kaynak": "Wikidata Q138230 (kuruluş), tr.wikipedia 'Kasımpaşa SK' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Recep Tayyip Erdoğan Stadyumu",
+				"plaka": 34,
+				"lat": 41.032793,
+				"lng": 28.972393,
+				"kapasite": 13797,
+				"acilis_yili": 2005,
+				"wikidata": "Q1770357",
+				"koordinat_kaynagi": "OpenStreetMap way/35411079 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Kocaelispor",
+			"kisa_ad": "KOC",
+			"kurulus_yili": 1966,
+			"renk_1": "#008000",
+			"renk_2": "#000000",
+			"wikidata": "Q513237",
+			"kaynak": "Wikidata Q513237 (kuruluş), tr.wikipedia 'Kocaelispor' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Kocaeli Stadyumu",
+				"plaka": 41,
+				"lat": 40.77509,
+				"lng": 30.017773,
+				"kapasite": 34829,
+				"acilis_yili": 2020,
+				"wikidata": "Q19611724",
+				"koordinat_kaynagi": "OpenStreetMap relation/9509541 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Konyaspor",
+			"kisa_ad": "KON",
+			"kurulus_yili": 1922,
+			"renk_1": "#008250",
+			"renk_2": "#FFFFFF",
+			"wikidata": "Q513840",
+			"kaynak": "Wikidata Q513840 (kuruluş), tr.wikipedia 'Konyaspor' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Konya Büyükşehir Belediye Stadyumu",
+				"plaka": 42,
+				"lat": 37.946132,
+				"lng": 32.488073,
+				"kapasite": 41135,
+				"acilis_yili": 2014,
+				"wikidata": "Q7009690",
+				"koordinat_kaynagi": "OpenStreetMap way/1208378509 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Çaykur Rizespor",
+			"kisa_ad": "RİZ",
+			"kurulus_yili": 1953,
+			"renk_1": "#00FF00",
+			"renk_2": "#0000FF",
+			"wikidata": "Q272712",
+			"kaynak": "Wikidata Q272712 (kuruluş), tr.wikipedia 'Çaykur Rizespor' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Yeni Rize Şehir Stadyumu",
+				"plaka": 53,
+				"lat": 41.042013,
+				"lng": 40.573271,
+				"kapasite": 14879,
+				"acilis_yili": 2009,
+				"wikidata": "Q1420267",
+				"koordinat_kaynagi": "OpenStreetMap relation/7098504 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Samsunspor",
+			"kisa_ad": "SAM",
+			"kurulus_yili": 1965,
+			"renk_1": "#C70A0C",
+			"renk_2": "#FFFFFF",
+			"wikidata": "Q430107",
+			"kaynak": "Wikidata Q430107 (kuruluş), tr.wikipedia 'Samsunspor (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Samsun 19 Mayıs Stadyumu",
+				"plaka": 55,
+				"lat": 41.227995,
+				"lng": 36.457722,
+				"kapasite": 34346,
+				"acilis_yili": 2017,
+				"wikidata": "Q6099597",
+				"koordinat_kaynagi": "OpenStreetMap relation/8677343 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		},
+		{
+			"ad": "Trabzonspor",
+			"kisa_ad": "TS",
+			"kurulus_yili": 1967,
+			"renk_1": "#800000",
+			"renk_2": "#77B5FE",
+			"wikidata": "Q192641",
+			"kaynak": "Wikidata Q192641 (kuruluş), tr.wikipedia 'Trabzonspor (futbol takımı)' bilgi kutusu (renkler) — DOĞRULANMALI",
+			"stadyum": {
+				"ad": "Papara Park",
+				"plaka": 61,
+				"lat": 40.998756,
+				"lng": 39.646293,
+				"kapasite": 41061,
+				"acilis_yili": 2016,
+				"wikidata": "Q7012155",
+				"koordinat_kaynagi": "OpenStreetMap relation/7093416 (stadyum alanının merkezi)",
+				"kapasite_kaynagi": "en.wikipedia 2026–27 Süper Lig (TFF stat sayfası referanslı)"
+			}
+		}
+	]
 }

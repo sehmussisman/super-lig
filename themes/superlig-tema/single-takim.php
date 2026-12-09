@@ -31,6 +31,7 @@ while ( have_posts() ) :
 	$superlig_played  = array_reverse( array_values( array_filter( $superlig_matches, static fn( $f ) => 'bitti' === $f['durum'] ) ) );
 	$superlig_next    = array_values( array_filter( $superlig_matches, static fn( $f ) => in_array( $f['durum'], array( 'planli', 'canli', 'ertelendi' ), true ) ) );
 	$superlig_squad   = superlig_get_squad( $superlig_api );
+	$superlig_prof    = superlig_get_player_profiles( $superlig_api );
 	$superlig_series  = superlig_get_points_series( $superlig_api );
 	$superlig_pos     = array(
 		'K' => __( 'Kaleciler', 'superlig' ),
@@ -198,15 +199,50 @@ while ( have_posts() ) :
 							<h3 class="ara-baslik"><?php echo esc_html( $superlig_p_label ); ?> <span class="num">· <?php echo (int) count( $superlig_group ); ?></span></h3>
 							<ul class="oyuncu-izgara">
 								<?php foreach ( $superlig_group as $superlig_pl ) : ?>
-									<li class="oyuncu">
-										<span class="oyuncu__no num"><?php echo esc_html( null !== $superlig_pl['number'] ? (string) $superlig_pl['number'] : '' ); ?></span>
-										<span class="oyuncu__ad"><?php echo esc_html( $superlig_pl['name'] ); ?></span>
-										<span class="oyuncu__alt"><?php echo esc_html( trim( $superlig_pl['nationality'] . ( $superlig_pl['age'] ? ' · ' . $superlig_pl['age'] . ' ' . __( 'yaş', 'superlig' ) : '' ), ' ·' ) ); ?></span>
-										<span class="oyuncu__ist num"><span title="<?php esc_attr_e( 'Maç', 'superlig' ); ?>"><?php echo (int) $superlig_pl['apps']; ?> M</span><span title="<?php esc_attr_e( 'Gol', 'superlig' ); ?>"><?php echo (int) $superlig_pl['goals']; ?> G</span><span title="<?php esc_attr_e( 'Asist', 'superlig' ); ?>"><?php echo (int) $superlig_pl['assists']; ?> A</span></span>
+									<?php $superlig_pf = $superlig_prof[ $superlig_pl['player_id'] ] ?? null; ?>
+									<li>
+										<button type="button" class="oyuncu" data-oyuncu="<?php echo esc_attr( $superlig_pl['player_id'] ); ?>" aria-haspopup="dialog">
+											<span class="oyuncu__foto">
+												<?php if ( $superlig_pf && '' !== $superlig_pf['foto'] ) : ?>
+													<img src="<?php echo esc_url( $superlig_pf['foto'] ); ?>" alt="" loading="lazy" decoding="async" width="56" height="56">
+												<?php else : ?>
+													<span aria-hidden="true"><?php echo esc_html( mb_substr( $superlig_pl['name'], 0, 1 ) ); ?></span>
+												<?php endif; ?>
+												<?php if ( null !== $superlig_pl['number'] ) : ?>
+													<span class="oyuncu__no num"><?php echo (int) $superlig_pl['number']; ?></span>
+												<?php endif; ?>
+											</span>
+											<span class="oyuncu__ad"><?php echo esc_html( $superlig_pl['name'] ); ?></span>
+											<span class="oyuncu__alt"><?php echo esc_html( trim( $superlig_pl['nationality'] . ( $superlig_pl['age'] ? ' · ' . $superlig_pl['age'] . ' ' . __( 'yaş', 'superlig' ) : '' ), ' ·' ) ); ?></span>
+											<span class="oyuncu__ist num"><span title="<?php esc_attr_e( 'Maç', 'superlig' ); ?>"><?php echo (int) $superlig_pl['apps']; ?> M</span><span title="<?php esc_attr_e( 'Gol', 'superlig' ); ?>"><?php echo (int) $superlig_pl['goals']; ?> G</span><span title="<?php esc_attr_e( 'Asist', 'superlig' ); ?>"><?php echo (int) $superlig_pl['assists']; ?> A</span></span>
+										</button>
 									</li>
 								<?php endforeach; ?>
 							</ul>
 						<?php endforeach; ?>
+
+						<?php
+						$superlig_payload = array();
+						foreach ( $superlig_squad as $superlig_pl ) {
+							$superlig_payload[ $superlig_pl['player_id'] ] = array(
+								'ad'     => $superlig_pl['name'],
+								'no'     => null !== $superlig_pl['number'] ? (int) $superlig_pl['number'] : null,
+								'mevki'  => array( 'K' => __( 'Kaleci', 'superlig' ), 'D' => __( 'Defans', 'superlig' ), 'O' => __( 'Orta saha', 'superlig' ), 'F' => __( 'Forvet', 'superlig' ) )[ $superlig_pl['position'] ] ?? '',
+								'yas'    => $superlig_pl['age'] ? (int) $superlig_pl['age'] : null,
+								'uyruk'  => $superlig_pl['nationality'],
+								'ist'    => array(
+									'mac'     => (int) $superlig_pl['apps'],
+									'gol'     => (int) $superlig_pl['goals'],
+									'asist'   => (int) $superlig_pl['assists'],
+									'sari'    => (int) $superlig_pl['yellow'],
+									'kirmizi' => (int) $superlig_pl['red'],
+								),
+								'profil' => $superlig_prof[ $superlig_pl['player_id'] ] ?? null,
+							);
+						}
+						?>
+						<script type="application/json" id="oyuncu-verisi"><?php echo wp_json_encode( $superlig_payload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE ); ?></script>
+						<dialog class="oyuncu-pencere" data-oyuncu-pencere aria-labelledby="oyuncu-pencere-ad"></dialog>
 
 						<h3 class="ara-baslik"><?php esc_html_e( 'İstatistik tablosu', 'superlig' ); ?></h3>
 						<div class="tablo-kap">

@@ -689,3 +689,45 @@ function superlig_transfer_label( array $t ): string {
 	}
 	return $labels[ $t['type'] ] ?? ( '' !== $t['fee_text'] ? $t['fee_text'] : '—' );
 }
+
+/**
+ * Takım oyuncularının profilleri (Wikidata): player_id → profil (yerel fotoğraf adresiyle).
+ *
+ * @param string $team_id Sağlayıcı takım kimliği.
+ * @return array<string,array<string,mixed>>
+ */
+function superlig_get_player_profiles( string $team_id ): array {
+	global $wpdb;
+	if ( '' === $team_id ) {
+		return array();
+	}
+	$pp = $wpdb->prefix . 'sl_player_profiles';
+	$pl = $wpdb->prefix . 'sl_players';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT pp.* FROM {$pp} pp INNER JOIN {$pl} p ON p.provider = pp.provider AND p.player_id = pp.player_id WHERE p.provider = %s AND p.team_id = %s AND p.season = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			superlig_provider_id(),
+			$team_id,
+			superlig_active_season()
+		),
+		ARRAY_A
+	);
+	$up  = wp_upload_dir();
+	$out = array();
+	foreach ( (array) $rows as $r ) {
+		$file  = '' !== $r['photo'] ? trailingslashit( $up['basedir'] ) . 'superlig/oyuncular/' . basename( $r['photo'] ) : '';
+		$out[ $r['player_id'] ] = array(
+			'qid'         => $r['qid'],
+			'tm'          => preg_match( '/^\d{1,12}$/', (string) ( $r['tm_id'] ?? '' ) ) ? 'https://www.transfermarkt.com.tr/-/marktwertverlauf/spieler/' . $r['tm_id'] : '',
+			'dogum'       => $r['birth_date'],
+			'foto'        => $file && file_exists( $file ) ? trailingslashit( $up['baseurl'] ) . 'superlig/oyuncular/' . rawurlencode( basename( $r['photo'] ) ) : '',
+			'foto_kredi'  => $r['photo_credit'],
+			'foto_lisans' => $r['photo_license'],
+			'lisans_url'  => $r['photo_license_url'],
+			'foto_sayfa'  => $r['photo_page'],
+			'kariyer'     => json_decode( (string) $r['career'], true ) ?: array(),
+		);
+	}
+	return $out;
+}

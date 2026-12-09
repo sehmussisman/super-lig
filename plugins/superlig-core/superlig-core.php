@@ -39,6 +39,7 @@ require_once SUPERLIG_PATH . 'includes/providers/class-provider-espn.php';
 require_once SUPERLIG_PATH . 'includes/class-sync.php';
 require_once SUPERLIG_PATH . 'includes/class-admin.php';
 require_once SUPERLIG_PATH . 'includes/class-wiki.php';
+require_once SUPERLIG_PATH . 'includes/class-players.php';
 
 Superlig_Post_Types::init();
 Superlig_Meta_Fields::init();
@@ -46,6 +47,7 @@ Superlig_REST::init();
 Superlig_Sync::init();
 Superlig_Admin::init();
 Superlig_Wiki::init();
+Superlig_Players::init();
 
 // Şema sürümü değiştiyse tabloları kur/güncelle (CPT kaydından SONRA, adres kuralları için).
 add_action( 'init', array( 'Superlig_DB', 'maybe_upgrade' ), 20 );
@@ -82,6 +84,7 @@ register_activation_hook( SUPERLIG_FILE, 'superlig_activate' );
 function superlig_deactivate(): void {
 	wp_clear_scheduled_hook( Superlig_Sync::HOOK );
 	wp_clear_scheduled_hook( Superlig_Wiki::HOOK );
+	wp_clear_scheduled_hook( Superlig_Players::HOOK );
 	flush_rewrite_rules( false );
 }
 register_deactivation_hook( SUPERLIG_FILE, 'superlig_deactivate' );

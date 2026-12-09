@@ -25,6 +25,7 @@ class Superlig_Admin {
 		add_action( 'admin_post_superlig_match', array( __CLASS__, 'handle_match' ) );
 		add_action( 'admin_post_superlig_wiki', array( __CLASS__, 'handle_wiki' ) );
 		add_action( 'admin_post_superlig_crests', array( __CLASS__, 'handle_crests' ) );
+		add_action( 'admin_post_superlig_players', array( __CLASS__, 'handle_players' ) );
 	}
 
 	/**
@@ -63,6 +64,21 @@ class Superlig_Admin {
 		}
 		check_admin_referer( 'superlig_wiki' );
 		set_transient( 'superlig_admin_notice', Superlig_Wiki::run(), 60 );
+		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::SLUG ) );
+		exit;
+	}
+
+	/**
+	 * "Oyuncu profillerini güncelle".
+	 *
+	 * @return void
+	 */
+	public static function handle_players(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Yetkiniz yok.', 'superlig' ), 403 );
+		}
+		check_admin_referer( 'superlig_players' );
+		set_transient( 'superlig_admin_notice', Superlig_Players::run(), 60 );
 		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::SLUG ) );
 		exit;
 	}
@@ -171,6 +187,15 @@ class Superlig_Admin {
 				<?php wp_nonce_field( 'superlig_wiki' ); ?>
 				<input type="hidden" name="action" value="superlig_wiki">
 				<?php submit_button( __( 'Wikipedia verisini güncelle', 'superlig' ), 'secondary', 'submit', false ); ?>
+			</form>
+
+			<h2><?php esc_html_e( 'Oyuncu profilleri', 'superlig' ); ?></h2>
+			<?php $plog = (array) get_option( 'sl_players_log', array() ); ?>
+			<p><?php echo esc_html( sprintf( /* translators: 1: eşleşen 2: toplam 3: fotoğraf 4: tarih */ __( 'Wikidata: %1$d/%2$d oyuncu eşleşti, %3$d serbest lisanslı fotoğraf. Son çalışma: %4$s', 'superlig' ), (int) ( $plog['matched'] ?? 0 ), (int) ( $plog['total'] ?? 0 ), (int) ( $plog['photos'] ?? 0 ), isset( $plog['last_run'] ) ? $fmt( strtotime( $plog['last_run'] ) ) : '—' ) ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'superlig_players' ); ?>
+				<input type="hidden" name="action" value="superlig_players">
+				<?php submit_button( __( 'Oyuncu profillerini güncelle (birkaç dakika sürer)', 'superlig' ), 'secondary', 'submit', false ); ?>
 			</form>
 
 			<h2><?php esc_html_e( 'Armalar', 'superlig' ); ?></h2>
