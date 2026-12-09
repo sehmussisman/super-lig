@@ -50,6 +50,9 @@ while ( have_posts() ) :
 					<div>
 						<p class="kulup-hero__ust"><?php echo esc_html( $superlig_stadium['il'] ?? '' ); ?><?php echo $superlig_team['kurulus_yili'] ? esc_html( ' · ' . sprintf( /* translators: %d: yıl */ __( 'Kuruluş %d', 'superlig' ), $superlig_team['kurulus_yili'] ) ) : ''; ?></p>
 						<h1 class="kulup-hero__ad"><?php echo esc_html( $superlig_team['ad'] ); ?></h1>
+						<?php if ( '' !== $superlig_team['teknik_direktor'] ) : ?>
+							<p class="kulup-hero__td"><span><?php esc_html_e( 'Teknik direktör', 'superlig' ); ?></span> <?php echo esc_html( $superlig_team['teknik_direktor'] ); ?></p>
+						<?php endif; ?>
 						<?php if ( $superlig_team['bolge'] ) : ?>
 							<p class="kulup-hero__bolge"><?php echo esc_html( $superlig_team['bolge'] ); ?></p>
 						<?php endif; ?>
@@ -90,14 +93,28 @@ while ( have_posts() ) :
 				<!-- Genel Bakış -->
 				<section class="sekme-paneli" id="genel" role="tabpanel" aria-labelledby="sekme-genel" tabindex="0">
 					<h2><?php echo esc_html( $superlig_tabs['genel'] ); ?></h2>
+					<?php
+					$superlig_facts = array_filter(
+						array(
+							__( 'Kuruluş', 'superlig' )        => $superlig_team['kurulus_yili'] ? (string) $superlig_team['kurulus_yili'] : '',
+							__( 'Şehir', 'superlig' )          => $superlig_stadium['il'] ?? '',
+							__( 'Stadyum', 'superlig' )        => $superlig_stadium['ad'] ?? '',
+							__( 'Kapasite', 'superlig' )       => ! empty( $superlig_stadium['kapasite'] ) ? superlig_theme_number( (int) $superlig_stadium['kapasite'] ) : '',
+							__( 'Açılış', 'superlig' )         => ! empty( $superlig_stadium['acilis'] ) ? (string) $superlig_stadium['acilis'] : '',
+							__( 'Teknik direktör', 'superlig' ) => $superlig_team['teknik_direktor'],
+							__( 'Başkan', 'superlig' )         => $superlig_team['baskan'],
+							__( 'TFF harcama limiti (ilk devre)', 'superlig' ) => '' !== (string) get_post_meta( get_the_ID(), 'harcama_limiti', true ) ? superlig_theme_number( (int) get_post_meta( get_the_ID(), 'harcama_limiti', true ) ) . ' TL' : '',
+							__( 'Ligdeki sıra', 'superlig' )   => $superlig_team['sira'] ? $superlig_team['sira'] . '.' : '',
+						),
+						static fn( $v ) => '' !== (string) $v
+					);
+					?>
 					<dl class="bilgi">
-						<div><dt><?php esc_html_e( 'Kuruluş', 'superlig' ); ?></dt><dd class="num"><?php echo esc_html( $superlig_team['kurulus_yili'] ? (string) $superlig_team['kurulus_yili'] : '—' ); ?></dd></div>
-						<div><dt><?php esc_html_e( 'Şehir', 'superlig' ); ?></dt><dd><?php echo esc_html( $superlig_stadium['il'] ?? '—' ); ?></dd></div>
-						<div><dt><?php esc_html_e( 'Stadyum', 'superlig' ); ?></dt><dd><?php echo esc_html( $superlig_stadium['ad'] ?? '—' ); ?></dd></div>
-						<div><dt><?php esc_html_e( 'Kapasite', 'superlig' ); ?></dt><dd class="num"><?php echo esc_html( ! empty( $superlig_stadium['kapasite'] ) ? superlig_theme_number( (int) $superlig_stadium['kapasite'] ) : '—' ); ?></dd></div>
-						<div><dt><?php esc_html_e( 'Teknik direktör', 'superlig' ); ?></dt><dd><?php echo esc_html( '' !== $superlig_team['teknik_direktor'] ? $superlig_team['teknik_direktor'] : '—' ); ?></dd></div>
-						<div><dt><?php esc_html_e( 'Ligdeki sıra', 'superlig' ); ?></dt><dd class="num"><?php echo esc_html( $superlig_team['sira'] ? $superlig_team['sira'] . '.' : '—' ); ?></dd></div>
+						<?php foreach ( $superlig_facts as $superlig_k => $superlig_v ) : ?>
+							<div><dt><?php echo esc_html( $superlig_k ); ?></dt><dd><?php echo esc_html( $superlig_v ); ?></dd></div>
+						<?php endforeach; ?>
 					</dl>
+					<?php superlig_theme_cite( $superlig_team['td_kaynak'], __( 'Teknik direktör ve başkan', 'superlig' ) ); ?>
 					<div class="mac-merkezi">
 						<div>
 							<h3 class="ara-baslik"><?php esc_html_e( 'Sıradaki maç', 'superlig' ); ?></h3>
@@ -118,33 +135,51 @@ while ( have_posts() ) :
 				<!-- Tarihçe & Başarılar -->
 				<section class="sekme-paneli" id="tarihce" role="tabpanel" aria-labelledby="sekme-tarihce" tabindex="0">
 					<h2><?php echo esc_html( $superlig_tabs['tarihce'] ); ?></h2>
+					<?php
+					$superlig_cups = array(
+						'lig'        => __( 'Süper Lig şampiyonluğu', 'superlig' ),
+						'kupa'       => __( 'Türkiye Kupası', 'superlig' ),
+						'super_kupa' => __( 'Süper Kupa', 'superlig' ),
+					);
+					?>
 					<ul class="vitrin">
 						<?php
-						$superlig_cups = array(
-							'lig'        => __( 'Lig şampiyonluğu', 'superlig' ),
-							'kupa'       => __( 'Türkiye Kupası', 'superlig' ),
-							'super_kupa' => __( 'Süper Kupa', 'superlig' ),
-						);
 						foreach ( $superlig_cups as $superlig_key => $superlig_cup_label ) :
-							$superlig_count = $superlig_team['kupalar'][ $superlig_key ];
+							$superlig_count = (int) $superlig_team['kupalar'][ $superlig_key ];
+							$superlig_years = $superlig_team['kupa_yillari'][ $superlig_key ];
 							?>
-							<li class="kupa">
-								<span class="kupa__sayi <?php echo '' === $superlig_count ? 'kupa__sayi--yok' : ''; ?>"><?php echo esc_html( '' === $superlig_count ? '—' : $superlig_count ); ?></span>
+							<li class="kupa<?php echo $superlig_count ? ' kupa--var' : ''; ?>">
+								<span class="kupa__sayi num" <?php echo $superlig_count ? 'data-sayac="' . (int) $superlig_count . '"' : ''; ?>><?php echo (int) $superlig_count; ?></span>
 								<span class="kupa__ad"><?php echo esc_html( $superlig_cup_label ); ?></span>
+								<?php if ( $superlig_years ) : ?>
+									<ul class="kupa__yillar" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: kupa */ __( '%s yılları', 'superlig' ), $superlig_cup_label ) ); ?>">
+										<?php foreach ( $superlig_years as $superlig_y ) : ?>
+											<li class="num"><?php echo esc_html( $superlig_y ); ?></li>
+										<?php endforeach; ?>
+									</ul>
+								<?php else : ?>
+									<span class="kupa__not"><?php esc_html_e( 'Henüz kazanamadı', 'superlig' ); ?></span>
+								<?php endif; ?>
+								<?php superlig_theme_cite( $superlig_team['kupa_kaynak'][ $superlig_key ], '' ); ?>
 							</li>
 						<?php endforeach; ?>
 					</ul>
-					<?php if ( '' === $superlig_team['kupalar']['lig'] && '' === $superlig_team['kupalar']['kupa'] ) : ?>
-						<p class="kaynak-notu"><?php esc_html_e( 'Kupa sayıları henüz doğrulanmadı; TFF ve kulübün resmi sitesinden girilecek.', 'superlig' ); ?></p>
-					<?php endif; ?>
 
-					<div class="icerik">
-						<?php if ( '' !== trim( get_the_content() ) ) : ?>
-							<?php the_content(); ?>
-						<?php else : ?>
-							<?php superlig_theme_empty( __( 'Tarihçe henüz yazılmadı', 'superlig' ), __( 'Kulübün kuruluş hikâyesi doğrulanmış kaynaklardan eklendiğinde burada yer alacak.', 'superlig' ) ); ?>
-						<?php endif; ?>
-					</div>
+					<?php if ( '' !== $superlig_team['tarihce'] || '' !== trim( get_the_content() ) ) : ?>
+						<div class="tarihce">
+							<h3 class="ara-baslik"><?php esc_html_e( 'Kulüp tarihi', 'superlig' ); ?></h3>
+							<?php if ( '' !== trim( get_the_content() ) ) : ?>
+								<div class="icerik"><?php the_content(); ?></div>
+							<?php else : ?>
+								<div class="icerik">
+									<?php foreach ( array_filter( array_map( 'trim', explode( "\n", $superlig_team['tarihce'] ) ) ) as $superlig_par ) : ?>
+										<p><?php echo esc_html( $superlig_par ); ?></p>
+									<?php endforeach; ?>
+								</div>
+								<?php superlig_theme_cite( $superlig_team['tarihce_kaynak'], __( 'Metin', 'superlig' ), true ); ?>
+							<?php endif; ?>
+						</div>
+					<?php endif; ?>
 				</section>
 
 				<!-- Kadro & İstatistik -->
@@ -217,7 +252,43 @@ while ( have_posts() ) :
 				<!-- Transferler -->
 				<section class="sekme-paneli" id="transferler" role="tabpanel" aria-labelledby="sekme-transferler" tabindex="0">
 					<h2><?php echo esc_html( $superlig_tabs['transferler'] ); ?></h2>
-					<?php superlig_theme_empty( __( 'Transfer verisi bu kaynakta yok', 'superlig' ), __( 'Bağlı veri kaynağı (ESPN) transfer listesi sunmuyor. Transferler, ücretli bir sağlayıcı bağlandığında veya panelden elle girildiğinde burada görünecek.', 'superlig' ) ); ?>
+					<?php $superlig_tr = superlig_get_transfers( $superlig_api ); ?>
+					<div class="mac-merkezi">
+						<?php
+						foreach ( array(
+							'gelen' => __( 'Gelenler', 'superlig' ),
+							'giden' => __( 'Gidenler', 'superlig' ),
+						) as $superlig_dir => $superlig_dir_label ) :
+							?>
+							<div>
+								<h3 class="ara-baslik"><?php echo esc_html( $superlig_dir_label ); ?> <span class="num">· <?php echo (int) count( $superlig_tr[ $superlig_dir ] ); ?></span></h3>
+								<?php if ( empty( $superlig_tr[ $superlig_dir ] ) ) : ?>
+									<p class="kaynak"><?php esc_html_e( 'Kaynak listede bu kulüp için bu yönde kayıtlı transfer yok.', 'superlig' ); ?></p>
+								<?php else : ?>
+									<ul class="transfer-listesi">
+										<?php foreach ( $superlig_tr[ $superlig_dir ] as $superlig_t ) : ?>
+											<li class="transfer transfer--<?php echo esc_attr( $superlig_dir ); ?>">
+												<span class="transfer__ok" aria-hidden="true"><?php echo 'gelen' === $superlig_dir ? '↘' : '↗'; ?></span>
+												<span class="transfer__govde">
+													<span class="transfer__ad"><?php echo esc_html( $superlig_t['player_name'] ); ?><?php echo '' !== $superlig_t['player_nat'] ? ' <abbr class="transfer__ulke" title="' . esc_attr__( 'Uyruk (FIFA kodu)', 'superlig' ) . '">' . esc_html( $superlig_t['player_nat'] ) . '</abbr>' : ''; ?></span>
+													<span class="transfer__kulup"><?php echo esc_html( ( 'gelen' === $superlig_dir ? __( 'Önceki kulüp: ', 'superlig' ) . $superlig_t['team_out_name'] : __( 'Yeni kulüp: ', 'superlig' ) . $superlig_t['team_in_name'] ) ); ?></span>
+												</span>
+												<span class="transfer__bedel">
+													<strong class="num"><?php echo esc_html( superlig_transfer_label( $superlig_t ) ); ?></strong>
+													<?php if ( $superlig_t['transfer_date'] ) : ?>
+														<small class="num"><?php echo esc_html( wp_date( 'j M Y', strtotime( $superlig_t['transfer_date'] . ' 12:00 UTC' ) ) ); ?></small>
+													<?php endif; ?>
+												</span>
+											</li>
+										<?php endforeach; ?>
+									</ul>
+								<?php endif; ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+					<?php if ( '' !== $superlig_tr['kaynak'] ) : ?>
+						<?php superlig_theme_cite( array( 'url' => $superlig_tr['kaynak'], 'tarih' => '' ), __( 'Transferler', 'superlig' ) ); ?>
+					<?php endif; ?>
 				</section>
 
 				<!-- Fikstür & Form -->

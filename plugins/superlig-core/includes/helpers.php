@@ -183,6 +183,21 @@ function superlig_get_team( $post ): ?array {
 		'ligde'         => '1' === (string) get_post_meta( $id, 'bu_sezon_ligde', true ),
 		'stadyum'       => $stadium,
 		'api_id'        => (string) get_post_meta( $id, 'api_team_id', true ),
+		'logo'          => superlig_team_logo( $id ),
+		'baskan'        => (string) get_post_meta( $id, 'baskan', true ),
+		'tarihce'       => (string) get_post_meta( $id, 'tarihce', true ),
+		'tarihce_kaynak' => superlig_source_meta( (string) get_post_meta( $id, 'tarihce_kaynak', true ) ),
+		'td_kaynak'     => superlig_source_meta( (string) get_post_meta( $id, 'teknik_direktor_kaynak', true ) ),
+		'kupa_yillari'  => array(
+			'lig'        => array_filter( explode( ',', (string) get_post_meta( $id, 'lig_sampiyonlugu_yillari', true ) ) ),
+			'kupa'       => array_filter( explode( ',', (string) get_post_meta( $id, 'kupa_sampiyonlugu_yillari', true ) ) ),
+			'super_kupa' => array_filter( explode( ',', (string) get_post_meta( $id, 'super_kupa_yillari', true ) ) ),
+		),
+		'kupa_kaynak'   => array(
+			'lig'        => superlig_source_meta( (string) get_post_meta( $id, 'lig_sampiyonlugu_kaynak', true ) ),
+			'kupa'       => superlig_source_meta( (string) get_post_meta( $id, 'kupa_sampiyonlugu_kaynak', true ) ),
+			'super_kupa' => superlig_source_meta( (string) get_post_meta( $id, 'super_kupa_kaynak', true ) ),
+		),
 		'sira'          => isset( $standing['rank_no'] ) ? (int) $standing['rank_no'] : null,
 		'puan'          => isset( $standing['points'] ) ? (int) $standing['points'] : null,
 		'oynanan'       => isset( $standing['played'] ) ? (int) $standing['played'] : null,
@@ -309,6 +324,7 @@ function superlig_team_index(): array {
 			'renk_2'  => $c2,
 			'metin_1' => superlig_text_on( $c1 ),
 			'vurgu'   => superlig_club_accent( $c1, $c2 ),
+			'logo'    => superlig_team_logo( $p->ID ),
 		);
 	}
 	return $index;
@@ -524,4 +540,152 @@ function superlig_unique_fixtures( string $which, int $limit ): array {
 		$out[]            = $f;
 	}
 	return $out;
+}
+
+
+/**
+ * Kulüp armasının yerel adresi ("Armaları göster" açıksa ve dosya varsa), yoksa ''.
+ *
+ * @param int $post_id Kulüp.
+ * @return string
+ */
+function superlig_team_logo( int $post_id ): string {
+	if ( '1' !== (string) get_option( 'superlig_show_crests', '0' ) ) {
+		return '';
+	}
+	$up   = wp_upload_dir();
+	$file = trailingslashit( $up['basedir'] ) . 'superlig/logos/' . $post_id . '.png';
+	if ( ! file_exists( $file ) ) {
+		return '';
+	}
+	return add_query_arg( 'v', absint( get_post_meta( $post_id, 'arma_surum', true ) ), trailingslashit( $up['baseurl'] ) . 'superlig/logos/' . $post_id . '.png' );
+}
+
+/**
+ * "adres|tarih" biçimindeki kaynak metasını çözer.
+ *
+ * @param string $raw Ham değer.
+ * @return array{url:string,tarih:string}|null
+ */
+function superlig_source_meta( string $raw ): ?array {
+	if ( '' === $raw ) {
+		return null;
+	}
+	[ $url, $date ] = array_pad( explode( '|', $raw, 2 ), 2, '' );
+	$url            = esc_url_raw( $url, array( 'https' ) );
+	return '' === $url ? null : array(
+		'url'   => $url,
+		'tarih' => $date,
+	);
+}
+
+/**
+ * Ligin asist liderleri.
+ *
+ * @param int $limit Kaç oyuncu.
+ * @return array<int,array<string,mixed>>
+ */
+function superlig_get_top_assists( int $limit = 5 ): array {
+	global $wpdb;
+	$table = $wpdb->prefix . 'sl_players';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT name, team_id, goals, assists, apps FROM {$table} WHERE provider = %s AND season = %s AND left_team = 0 AND assists > 0 ORDER BY assists DESC, goals DESC, apps ASC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			superlig_provider_id(),
+			superlig_active_season(),
+			$limit
+		),
+		ARRAY_A
+	);
+	$idx  = superlig_team_index();
+	$rows = is_array( $rows ) ? $rows : array();
+	foreach ( $rows as $i => $r ) {
+		$rows[ $i ]['kulup'] = $idx[ $r['team_id'] ] ?? null;
+	}
+	return $rows;
+}
+
+/**
+ * Ligin disiplin tablosu (en çok kart).
+ *
+ * @param int $limit Kaç oyuncu.
+ * @return array<int,array<string,mixed>>
+ */
+function superlig_get_top_cards( int $limit = 5 ): array {
+	global $wpdb;
+	$table = $wpdb->prefix . 'sl_players';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT name, team_id, yellow, red, apps FROM {$table} WHERE provider = %s AND season = %s AND left_team = 0 AND (yellow + red) > 0 ORDER BY (yellow + red * 2) DESC, red DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			superlig_provider_id(),
+			superlig_active_season(),
+			$limit
+		),
+		ARRAY_A
+	);
+	$idx  = superlig_team_index();
+	$rows = is_array( $rows ) ? $rows : array();
+	foreach ( $rows as $i => $r ) {
+		$rows[ $i ]['kulup'] = $idx[ $r['team_id'] ] ?? null;
+	}
+	return $rows;
+}
+
+/**
+ * Kulübün transferleri (aktif sezon): gelenler ve gidenler.
+ *
+ * @param string $team_id Sağlayıcı takım kimliği.
+ * @return array{gelen:array<int,array<string,mixed>>,giden:array<int,array<string,mixed>>,kaynak:string}
+ */
+function superlig_get_transfers( string $team_id ): array {
+	global $wpdb;
+	$out = array(
+		'gelen'  => array(),
+		'giden'  => array(),
+		'kaynak' => '',
+	);
+	if ( '' === $team_id ) {
+		return $out;
+	}
+	$table = $wpdb->prefix . 'sl_transfers';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT * FROM {$table} WHERE season = %s AND (team_in = %s OR team_out = %s) ORDER BY fee IS NULL, fee DESC, transfer_date DESC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			superlig_active_season(),
+			$team_id,
+			$team_id
+		),
+		ARRAY_A
+	);
+	foreach ( (array) $rows as $r ) {
+		$out[ $r['team_in'] === $team_id ? 'gelen' : 'giden' ][] = $r;
+		$out['kaynak'] = $r['fee_source'];
+	}
+	return $out;
+}
+
+/**
+ * Transfer türü etiketi.
+ *
+ * @param array<string,mixed> $t Transfer satırı.
+ * @return string
+ */
+function superlig_transfer_label( array $t ): string {
+	$labels = array(
+		'bedelsiz'      => __( 'Bedelsiz', 'superlig' ),
+		'kiralik'       => __( 'Kiralık', 'superlig' ),
+		'kiralik_donus' => __( 'Kiralıktan dönüş', 'superlig' ),
+		'aciklanmadi'   => __( 'Bedel açıklanmadı', 'superlig' ),
+	);
+	if ( null !== $t['fee'] && (float) $t['fee'] > 0 ) {
+		$v   = (float) $t['fee'];
+		$fee = $v >= 1000000
+			? '€' . number_format_i18n( $v / 1000000, $v < 10000000 ? 2 : 1 ) . ' mn'
+			: '€' . number_format_i18n( round( $v / 1000 ) ) . ' bin';
+		return 'kiralik' === $t['type'] ? $fee . ' · ' . __( 'kiralık', 'superlig' ) : $fee;
+	}
+	return $labels[ $t['type'] ] ?? ( '' !== $t['fee_text'] ? $t['fee_text'] : '—' );
 }

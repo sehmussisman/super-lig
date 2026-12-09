@@ -18,6 +18,8 @@ $superlig_week      = $superlig_core ? superlig_current_week() : 0;
 $superlig_upcoming  = $superlig_core ? array_slice( superlig_unique_fixtures( 'upcoming', 40 ), 0, 9 ) : array();
 $superlig_results   = $superlig_core ? array_slice( superlig_unique_fixtures( 'played', 40 ), 0, 9 ) : array();
 $superlig_scorers   = $superlig_core ? superlig_get_top_scorers( 5 ) : array();
+$superlig_assists   = $superlig_core ? superlig_get_top_assists( 5 ) : array();
+$superlig_cards     = $superlig_core ? superlig_get_top_cards( 5 ) : array();
 
 $superlig_capacity = array_sum( array_map( static fn( $t ) => (int) ( $t['stadyum']['kapasite'] ?? 0 ), $superlig_teams ) );
 $superlig_goals    = array_sum( array_column( $superlig_table, 'ag' ) );
@@ -131,24 +133,18 @@ $superlig_leader   = $superlig_table[0] ?? null;
 		</section>
 
 		<?php if ( $superlig_scorers ) : ?>
-			<section class="container bolum belir" aria-labelledby="gol-baslik">
+			<section class="container bolum belir" aria-labelledby="lider-baslik">
 				<div class="bolum__bas">
-					<h2 id="gol-baslik"><?php esc_html_e( 'Gol krallığı', 'superlig' ); ?></h2>
+					<h2 id="lider-baslik"><?php esc_html_e( 'İstatistik liderleri', 'superlig' ); ?></h2>
 					<?php superlig_theme_source_line(); ?>
 				</div>
-				<ol class="golcu-listesi">
-					<?php foreach ( $superlig_scorers as $superlig_i => $superlig_p ) : ?>
-						<li class="golcu<?php echo 0 === $superlig_i ? ' golcu--lider' : ''; ?>" style="<?php echo $superlig_p['kulup'] ? superlig_theme_club_style( $superlig_p['kulup'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>">
-							<span class="golcu__sira num"><?php echo (int) $superlig_i + 1; ?></span>
-							<span class="rozet rozet--harf" aria-hidden="true"><?php echo esc_html( mb_substr( $superlig_p['name'], 0, 1 ) ); ?></span>
-							<span class="golcu__govde">
-								<span class="golcu__ad"><?php echo esc_html( $superlig_p['name'] ); ?></span>
-								<span class="golcu__kulup"><?php echo esc_html( $superlig_p['kulup']['ad'] ?? '' ); ?></span>
-							</span>
-							<span class="golcu__gol num"><?php echo (int) $superlig_p['goals']; ?><small><?php esc_html_e( 'gol', 'superlig' ); ?></small></span>
-						</li>
-					<?php endforeach; ?>
-				</ol>
+				<div class="liderler">
+					<?php
+					get_template_part( 'template-parts/lider-listesi', null, array( 'baslik' => __( 'Gol krallığı', 'superlig' ), 'liste' => $superlig_scorers, 'alan' => 'goals', 'birim' => __( 'gol', 'superlig' ) ) );
+					get_template_part( 'template-parts/lider-listesi', null, array( 'baslik' => __( 'Asist krallığı', 'superlig' ), 'liste' => $superlig_assists, 'alan' => 'assists', 'birim' => __( 'asist', 'superlig' ) ) );
+					get_template_part( 'template-parts/lider-listesi', null, array( 'baslik' => __( 'Disiplin (kart)', 'superlig' ), 'liste' => $superlig_cards, 'alan' => 'kart', 'birim' => '' ) );
+					?>
+				</div>
 			</section>
 		<?php endif; ?>
 

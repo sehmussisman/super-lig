@@ -23,6 +23,8 @@ class Superlig_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_superlig_sync', array( __CLASS__, 'handle_sync' ) );
 		add_action( 'admin_post_superlig_match', array( __CLASS__, 'handle_match' ) );
+		add_action( 'admin_post_superlig_wiki', array( __CLASS__, 'handle_wiki' ) );
+		add_action( 'admin_post_superlig_crests', array( __CLASS__, 'handle_crests' ) );
 	}
 
 	/**
@@ -46,6 +48,37 @@ class Superlig_Admin {
 		check_admin_referer( 'superlig_sync' );
 		$result = Superlig_Sync::run();
 		set_transient( 'superlig_admin_notice', $result, 60 );
+		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::SLUG ) );
+		exit;
+	}
+
+	/**
+	 * "Wikipedia verisini güncelle".
+	 *
+	 * @return void
+	 */
+	public static function handle_wiki(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Yetkiniz yok.', 'superlig' ), 403 );
+		}
+		check_admin_referer( 'superlig_wiki' );
+		set_transient( 'superlig_admin_notice', Superlig_Wiki::run(), 60 );
+		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::SLUG ) );
+		exit;
+	}
+
+	/**
+	 * "Armaları göster" ayarı.
+	 *
+	 * @return void
+	 */
+	public static function handle_crests(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Yetkiniz yok.', 'superlig' ), 403 );
+		}
+		check_admin_referer( 'superlig_crests' );
+		update_option( 'superlig_show_crests', empty( $_POST['goster'] ) ? '0' : '1' );
+		Superlig_REST::flush_cache();
 		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::SLUG ) );
 		exit;
 	}
@@ -126,6 +159,26 @@ class Superlig_Admin {
 				<input type="hidden" name="action" value="superlig_sync">
 				<?php submit_button( __( 'Şimdi senkronize et', 'superlig' ), 'primary', 'submit', false ); ?>
 				<p class="description"><?php esc_html_e( 'Puan durumu, tüm takımların maçları ve kadroları çekilir (~55 istek, 20–60 sn sürebilir).', 'superlig' ); ?></p>
+			</form>
+
+			<h2><?php esc_html_e( 'Wikipedia verisi', 'superlig' ); ?></h2>
+			<?php $wlog = (array) get_option( 'sl_wiki_log', array() ); ?>
+			<p><?php echo esc_html( sprintf( /* translators: %s: tarih */ __( 'Teknik direktör, başkan, tarihçe özeti, kupa sayıları ve sezon transferleri. Son başarılı: %s', 'superlig' ), isset( $wlog['last_success'] ) ? $fmt( strtotime( $wlog['last_success'] ) ) : '—' ) ); ?></p>
+			<?php if ( ! empty( $wlog['errors'] ) ) : ?>
+				<p><?php echo esc_html( implode( ' · ', (array) $wlog['errors'] ) ); ?></p>
+			<?php endif; ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'superlig_wiki' ); ?>
+				<input type="hidden" name="action" value="superlig_wiki">
+				<?php submit_button( __( 'Wikipedia verisini güncelle', 'superlig' ), 'secondary', 'submit', false ); ?>
+			</form>
+
+			<h2><?php esc_html_e( 'Armalar', 'superlig' ); ?></h2>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'superlig_crests' ); ?>
+				<input type="hidden" name="action" value="superlig_crests">
+				<label><input type="checkbox" name="goster" value="1" <?php checked( '1', get_option( 'superlig_show_crests', '0' ) ); ?>> <?php esc_html_e( 'Kulüp armalarını göster (yerel önbellekten; kapalıyken renkli monogram)', 'superlig' ); ?></label>
+				<?php submit_button( __( 'Kaydet', 'superlig' ), 'secondary', 'submit', false ); ?>
 			</form>
 
 			<h2 id="eslestirme"><?php esc_html_e( 'Takım eşleştirme', 'superlig' ); ?></h2>

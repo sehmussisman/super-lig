@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.2.2' );
+define( 'SUPERLIG_THEME_VERSION', '0.3.3' );
 
 /**
  * Tema özelliklerini açar.
@@ -81,6 +81,12 @@ function superlig_theme_assets(): void {
 					'tiles'       => 'https://tiles.openfreemap.org/planet',
 					'glyphs'      => 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
 					'attribution' => '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+					// Uydu görüntüsü: Esri World Imagery (anahtarsız, ticari olmayan kullanım, atıf zorunlu).
+					'imagery'            => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+					'imageryAttribution' => 'Görüntü © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics',
+					// Arazi yüksekliği: AWS Open Data Terrain Tiles (Mapzen, SRTM vb.).
+					'dem'                => 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+					'demAttribution'     => 'Arazi: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>',
 				)
 			) . ';',
 			'before'
@@ -147,6 +153,15 @@ function superlig_theme_club_style( array $team ): string {
  */
 function superlig_theme_badge( array $team, string $size = '' ): void {
 	$class = 'rozet' . ( $size ? ' rozet--' . $size : '' );
+	if ( ! empty( $team['logo'] ) ) {
+		printf(
+			'<span class="%1$s rozet--logo" style="%2$s" aria-hidden="true"><img src="%3$s" alt="" loading="lazy" decoding="async" width="64" height="64"></span>',
+			esc_attr( $class ),
+			superlig_theme_club_style( $team ), // Zaten kaçışlanmış.
+			esc_url( $team['logo'] )
+		);
+		return;
+	}
 	printf(
 		'<span class="%1$s" style="%2$s" aria-hidden="true">%3$s</span>',
 		esc_attr( $class ),
@@ -279,4 +294,33 @@ function superlig_theme_points_chart( array $series ): void {
 		<figcaption class="kaynak"><?php esc_html_e( 'Noktalar: yeşil galibiyet, gri beraberlik, kırmızı mağlubiyet (üzerine gelince ayrıntı).', 'superlig' ); ?></figcaption>
 	</figure>
 	<?php
+}
+
+
+/**
+ * Kaynak atfı satırı (Wikipedia vb.). Metin alıntılarında CC BY-SA lisans bağlantısı eklenir.
+ *
+ * @param array{url:string,tarih:string}|null $src     Kaynak.
+ * @param string                              $label   Ne için (ör. "Metin").
+ * @param bool                                $license CC BY-SA 4.0 notu.
+ * @return void
+ */
+function superlig_theme_cite( ?array $src, string $label, bool $license = false ): void {
+	if ( ! $src || empty( $src['url'] ) ) {
+		return;
+	}
+	$host = (string) wp_parse_url( $src['url'], PHP_URL_HOST );
+	$name = str_contains( $host, 'wikipedia.org' ) ? 'Wikipedia (' . strtok( $host, '.' ) . ')' : $host;
+	echo '<p class="kaynak kaynak--atif">';
+	if ( '' !== $label ) {
+		echo esc_html( $label ) . ': ';
+	}
+	printf( '<a href="%1$s" target="_blank" rel="noopener">%2$s</a>', esc_url( $src['url'] ), esc_html( $name ) );
+	if ( ! empty( $src['tarih'] ) ) {
+		echo ' · ' . esc_html( sprintf( /* translators: %s: tarih */ __( 'erişim %s', 'superlig' ), wp_date( 'j M Y', strtotime( $src['tarih'] . ' 12:00' ) ) ) );
+	}
+	if ( $license ) {
+		echo ' · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr" target="_blank" rel="noopener license">CC BY-SA 4.0</a>';
+	}
+	echo '</p>';
 }

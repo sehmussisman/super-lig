@@ -1039,3 +1039,193 @@ a.skor__takim:hover .skor__ad { text-decoration: underline; }
 .grafik__nokta--b { fill: var(--state-draw); }
 .grafik__nokta--m { fill: var(--state-loss); }
 .grafik figcaption { margin-top: var(--space-2); }
+
+/* ===================== Arma rozeti ===================== */
+/* Arma açık diskte durur: her armanın kendi renkleri okunur; dış halka kulüp rengi. */
+.rozet--logo {
+	background: var(--color-text);
+	overflow: hidden;
+	padding: 12%;
+}
+.rozet--logo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.pin__nokta.rozet--logo {
+	width: 36px;
+	height: 36px;
+	padding: 4px;
+	box-shadow: 0 0 0 2px var(--c1), 0 0 0 3px var(--color-bg);
+}
+.rozet--buyuk.rozet--logo { padding: 14%; }
+
+/* ===================== Kulüp hero: teknik direktör ===================== */
+.kulup-hero__td {
+	margin: 0 0 var(--space-2);
+	font-size: var(--fs-2);
+	font-weight: 600;
+	color: var(--club-text);
+}
+.kulup-hero__td span {
+	margin-right: var(--space-1);
+	font-size: var(--fs-1);
+	text-transform: uppercase;
+	letter-spacing: var(--tracking-caps);
+	opacity: 0.85;
+}
+
+/* ===================== İstatistik liderleri ===================== */
+.liderler {
+	display: grid;
+	gap: var(--space-4);
+}
+@media (min-width: 1024px) { .liderler { grid-template-columns: repeat(3, 1fr); } }
+
+.lider {
+	background: var(--color-surface);
+	border: var(--border-1);
+	border-radius: var(--radius-3);
+	box-shadow: var(--glow-inset);
+	overflow: hidden;
+}
+.lider__baslik {
+	margin: 0;
+	padding: var(--space-3) var(--space-4);
+	background: var(--color-bg);
+	border-bottom: var(--border-1);
+	font-size: var(--fs-3);
+	text-transform: uppercase;
+	letter-spacing: var(--tracking-caps);
+}
+.lider__liste { margin: 0; padding: 0; list-style: none; }
+.lider__satir {
+	display: grid;
+	grid-template-columns: var(--space-5) auto 1fr auto;
+	align-items: center;
+	gap: var(--space-3);
+	padding: var(--space-3) var(--space-4);
+	border-top: var(--border-1);
+	transition: background var(--dur-1) var(--ease-out);
+}
+.lider__satir:first-child { border-top: 0; }
+.lider__satir:hover { background: var(--color-surface-2); }
+.lider__sira { color: var(--color-text-muted); font-family: var(--font-display); font-size: var(--fs-3); text-align: center; }
+.lider__govde { display: grid; min-width: 0; }
+.lider__ad { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lider__kulup { color: var(--color-text-muted); font-size: var(--fs-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lider__deger { font-family: var(--font-display); font-size: var(--fs-5); font-weight: 700; line-height: var(--lh-tight); white-space: nowrap; }
+.lider__deger small { margin-left: var(--space-1); color: var(--color-text-muted); font-family: var(--font-body); font-size: var(--fs-1); font-weight: 600; }
+
+/* Birinci: kulüp şeritli öne çıkan satır */
+.lider__satir--bir {
+	padding-block: var(--space-4);
+	background: var(--color-surface-2);
+	box-shadow: inset var(--space-1) 0 0 var(--ca, var(--color-gold));
+}
+.lider__satir--bir .lider__sira { color: var(--color-gold); }
+.lider__satir--bir .lider__deger { font-size: var(--fs-6); color: var(--color-gold); }
+.lider__satir--bir .rozet--mini { width: var(--space-7); height: var(--space-7); }
+
+/* ===================== Kupa vitrini ===================== */
+.kupa { display: grid; gap: var(--space-2); align-content: start; text-align: left; padding: var(--space-5); }
+.kupa:not(.kupa--var) { border-top-color: var(--color-line); }
+.kupa:not(.kupa--var) .kupa__sayi { color: var(--color-text-muted); }
+.kupa__yillar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1);
+	margin: var(--space-2) 0 0;
+	padding: 0;
+	list-style: none;
+}
+.kupa__yillar li {
+	padding: 2px var(--space-2);
+	background: var(--color-bg);
+	border: 1px solid var(--color-line);
+	border-radius: var(--radius-1);
+	font-size: var(--fs-1);
+	font-weight: 600;
+}
+.kupa__not { color: var(--color-text-muted); font-size: var(--fs-1); }
+.vitrin { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+/* ===================== Tarihçe ===================== */
+.tarihce { margin-top: var(--space-6); }
+.tarihce .icerik p {
+	margin: 0 0 var(--space-4);
+	font-size: var(--fs-2);
+	line-height: var(--lh-body);
+}
+.tarihce .icerik p:first-child::first-letter {
+	float: left;
+	margin: 6px var(--space-2) 0 0;
+	color: var(--club-accent);
+	font-family: var(--font-display);
+	font-size: var(--fs-7);
+	font-weight: 700;
+	line-height: 0.8;
+}
+
+.kaynak--atif { margin: var(--space-2) 0 0; }
+.kaynak--atif a { color: var(--color-text); }
+
+/* ===================== Transferler ===================== */
+.transfer-listesi { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.transfer {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: var(--space-3);
+	padding: var(--space-3) var(--space-4);
+	background: var(--color-surface);
+	border: var(--border-1);
+	border-radius: var(--radius-2);
+}
+.transfer__ok {
+	display: grid;
+	place-items: center;
+	width: var(--space-6);
+	height: var(--space-6);
+	border-radius: var(--radius-full);
+	font-weight: 700;
+	color: var(--color-ink);
+}
+.transfer--gelen .transfer__ok { background: var(--state-win); }
+.transfer--giden .transfer__ok { background: var(--state-draw); }
+.transfer__govde { display: grid; min-width: 0; }
+.transfer__ad { font-weight: 700; }
+.transfer__ulke {
+	margin-left: var(--space-1);
+	color: var(--color-text-muted);
+	font-size: var(--fs-1);
+	font-weight: 600;
+	text-decoration: none;
+}
+.transfer__kulup { color: var(--color-text-muted); font-size: var(--fs-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.transfer__bedel { display: grid; justify-items: end; text-align: right; }
+.transfer__bedel strong { font-family: var(--font-display); font-size: var(--fs-3); }
+.transfer__bedel small { color: var(--color-text-muted); font-size: var(--fs-1); }
+
+/* Stadyum seçiliyken başlık çekilir; yakın görünümde işaret küçülür ki çatı ve saha görünsün. */
+.sahne__baslik { transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-3) var(--ease-cine); }
+.sahne--secili .sahne__baslik { opacity: 0; transform: translateY(calc(var(--space-4) * -1)); }
+.sahne--yakin .pin__nokta.rozet--logo,
+.sahne--yakin .pin__nokta { width: var(--space-5); height: var(--space-5); padding: 2px; }
+.sahne--yakin .pin { opacity: 0.92; }
+
+/* Kısa ekranlarda puan bandı yalnızca ilk 5 satır. */
+@media (max-height: 720px) {
+	.bant__satir:nth-child(n + 6) { display: none; }
+	.sahne__h1 { font-size: var(--fs-6); }
+}
+@media (max-height: 560px) {
+	.bant { display: none; }
+}
+
+/* Liderler: genişliğe göre akıcı sütunlar; kart değeri metin boyutunda. */
+.liderler { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+@media (min-width: 1024px) { .liderler { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); } }
+.lider--kart .lider__deger,
+.lider--kart .lider__satir--bir .lider__deger { font-size: var(--fs-3); color: var(--color-text); }

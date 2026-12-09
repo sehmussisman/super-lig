@@ -23,6 +23,8 @@
 	--map-province: #13203D;
 	--map-province-hover: #22355E;
 	--map-border: #33507F;
+	--map-sky: #0B1A33;
+	--map-horizon: #3A5A8C;
 	--scrim: rgb(7 13 24 / 0.78);   /* Harita üstü panellerin zemini */
 	--scrim-strong: rgb(7 13 24 / 0.92);
 

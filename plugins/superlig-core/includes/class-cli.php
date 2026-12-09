@@ -189,4 +189,20 @@ class Superlig_CLI {
 			WP_CLI::success( 'Öneriler kaydedildi. Panelde Ayarlar → Süper Lig Atlası ekranından kontrol edin.' );
 		}
 	}
+
+	/**
+	 * Wikipedia'dan teknik direktör, başkan, tarihçe, kupalar ve transferleri çeker.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp superlig wiki
+	 *
+	 * @param array<int,string>    $args  Argümanlar.
+	 * @param array<string,string> $assoc Seçenekler.
+	 * @return void
+	 */
+	public function wiki( array $args, array $assoc ): void {
+		$r = Superlig_Wiki::run();
+		$r['ok'] ? WP_CLI::success( $r['message'] ) : WP_CLI::warning( $r['message'] );
+	}
 }

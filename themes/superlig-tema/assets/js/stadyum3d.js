@@ -1,5 +1,6 @@
 /**
- * Kulüp sayfası: stadyumun 3D görünümü (MapLibre). Görünür olunca yüklenir, yavaşça döner.
+ * Kulüp sayfası: stadyumun gerçek uydu görüntüsü + arazi ile 3D görünümü (MapLibre).
+ * Görünür olunca kurulur, yavaşça döner; kullanıcı dokununca durur.
  */
 (() => {
 	'use strict';
@@ -21,31 +22,28 @@
 			container: box,
 			style: {
 				version: 8,
-				sources: { omt: { type: 'vector', url: cfg.tiles, attribution: cfg.attribution } },
+				sources: {
+					uydu: { type: 'raster', tiles: [cfg.imagery], tileSize: 256, maxzoom: 19, attribution: cfg.imageryAttribution },
+					dem: { type: 'raster-dem', tiles: [cfg.dem], tileSize: 256, maxzoom: 14, encoding: 'terrarium', attribution: cfg.demAttribution },
+				},
+				sky: {
+					'sky-color': tok('--map-sky', '#0B1A33'),
+					'horizon-color': tok('--map-horizon', '#3A5A8C'),
+					'fog-color': tok('--map-land', '#0B1220'),
+					'sky-horizon-blend': 0.6,
+					'horizon-fog-blend': 0.6,
+					'fog-ground-blend': 0.9,
+				},
 				layers: [
 					{ id: 'zemin', type: 'background', paint: { 'background-color': tok('--map-land', '#0B1220') } },
-					{ id: 'su', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': tok('--map-water', '#08172E') } },
-					{ id: 'saha', type: 'fill', source: 'omt', 'source-layer': 'landuse', filter: ['==', ['get', 'class'], 'pitch'], paint: { 'fill-color': tok('--map-pitch', '#16A34A'), 'fill-opacity': 0.9 } },
-					{ id: 'yol', type: 'line', source: 'omt', 'source-layer': 'transportation', paint: { 'line-color': tok('--map-road-major', '#2A3D66'), 'line-width': 1.5 } },
-					{
-						id: 'bina',
-						type: 'fill-extrusion',
-						source: 'omt',
-						'source-layer': 'building',
-						paint: {
-							'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, tok('--map-building', '#1A2A4C'), 40, tok('--club-accent', '#30467A')],
-							'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
-							'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-							'fill-extrusion-opacity': 0.95,
-						},
-					},
+					{ id: 'uydu', type: 'raster', source: 'uydu', paint: { 'raster-brightness-max': 0.95, 'raster-contrast': 0.08 } },
 				],
 			},
 			center: [lng, lat],
-			zoom: 16.2,
-			pitch: 62,
+			zoom: 16.4,
+			pitch: 60,
 			bearing: -30,
-			interactive: true,
+			maxPitch: 75,
 			cooperativeGestures: true,
 			attributionControl: false,
 			locale: {
@@ -62,12 +60,13 @@
 		};
 		['mousedown', 'touchstart', 'wheel'].forEach((e) => box.addEventListener(e, stop, { passive: true }));
 		map.on('load', () => {
+			map.setTerrain({ source: 'dem', exaggeration: 1.2 });
 			box.classList.add('is-hazir');
 			if (!spin) return;
 			let last = performance.now();
 			const step = (now) => {
 				if (!spin) return;
-				map.setBearing(map.getBearing() + (now - last) * 0.008);
+				map.setBearing(map.getBearing() + (now - last) * 0.006);
 				last = now;
 				requestAnimationFrame(step);
 			};
@@ -75,7 +74,6 @@
 		});
 	}
 
-	// Sadece görünür olunca kur (performans).
 	const io = new IntersectionObserver((entries) => {
 		if (entries.some((e) => e.isIntersecting)) {
 			io.disconnect();

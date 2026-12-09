@@ -56,14 +56,21 @@ class Superlig_Provider_Espn implements Superlig_Provider {
 	 * @throws Superlig_Provider_Exception Hata durumunda.
 	 */
 	private function get( string $endpoint, string $path ): array {
-		$response = wp_remote_get(
-			self::BASE . $path,
-			array(
-				'timeout'    => 15,
-				'user-agent' => 'SuperligAtlasi/' . SUPERLIG_VERSION . ' (WordPress)',
-				'headers'    => array( 'Accept' => 'application/json' ),
-			)
-		);
+		// Geçici ağ hatasında bir kez daha dene.
+		for ( $try = 0; $try < 2; $try++ ) {
+			$response = wp_remote_get(
+				self::BASE . $path,
+				array(
+					'timeout'    => 15,
+					'user-agent' => 'SuperligAtlasi/' . SUPERLIG_VERSION . ' (WordPress)',
+					'headers'    => array( 'Accept' => 'application/json' ),
+				)
+			);
+			if ( ! is_wp_error( $response ) && (int) wp_remote_retrieve_response_code( $response ) < 500 ) {
+				break;
+			}
+			sleep( 2 );
+		}
 		if ( is_wp_error( $response ) ) {
 			throw new Superlig_Provider_Exception( $endpoint, 0, 'baglanti' );
 		}
@@ -89,10 +96,18 @@ class Superlig_Provider_Espn implements Superlig_Provider {
 			if ( empty( $t['id'] ) ) {
 				continue;
 			}
+			$logo = '';
+			foreach ( (array) ( $t['logos'] ?? array() ) as $l ) {
+				if ( in_array( 'default', (array) ( $l['rel'] ?? array() ), true ) && str_starts_with( (string) ( $l['href'] ?? '' ), 'https://' ) ) {
+					$logo = (string) $l['href'];
+					break;
+				}
+			}
 			$teams[] = array(
 				'id'   => (string) $t['id'],
 				'name' => (string) ( $t['displayName'] ?? '' ),
 				'abbr' => (string) ( $t['abbreviation'] ?? '' ),
+				'logo' => $logo,
 			);
 		}
 		return $teams;

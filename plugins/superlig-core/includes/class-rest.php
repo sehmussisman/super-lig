@@ -165,6 +165,7 @@ class Superlig_REST {
 						'sonuclar'   => array_slice( superlig_unique_fixtures( 'played', 40 ), 0, 9 ),
 						'siradaki'   => array_slice( superlig_unique_fixtures( 'upcoming', 40 ), 0, 9 ),
 						'golcular'   => superlig_get_top_scorers( 5 ),
+						'asistler'   => superlig_get_top_assists( 5 ),
 					),
 				);
 			}
@@ -208,6 +209,7 @@ class Superlig_REST {
 					'maclar'   => superlig_get_fixtures( $team['api_id'] ),
 					'kadro'    => superlig_get_squad( $team['api_id'] ),
 					'grafik'   => superlig_get_points_series( $team['api_id'] ),
+					'transfer' => superlig_get_transfers( $team['api_id'] ),
 				);
 			}
 		);

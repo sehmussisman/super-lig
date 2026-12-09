@@ -15,7 +15,7 @@ class Superlig_DB {
 	/**
 	 * Şema sürümü. Tablo yapısı değişince artırılır.
 	 */
-	const SCHEMA_VERSION = '2';
+	const SCHEMA_VERSION = '3';
 
 	/**
 	 * Kayıtlı şema sürümü eskiyse tabloları kurar/günceller ve adresleri yeniler.
@@ -127,19 +127,25 @@ class Superlig_DB {
   transfer_key char(40) NOT NULL,
   player_id varchar(32) NOT NULL DEFAULT '',
   player_name varchar(191) NOT NULL,
+  player_nat char(3) NOT NULL DEFAULT '',
   transfer_date date DEFAULT NULL,
   team_in varchar(32) NOT NULL DEFAULT '',
   team_out varchar(32) NOT NULL DEFAULT '',
+  team_in_name varchar(191) NOT NULL DEFAULT '',
+  team_out_name varchar(191) NOT NULL DEFAULT '',
   type varchar(16) NOT NULL DEFAULT '',
   fee decimal(14,2) DEFAULT NULL,
   fee_currency char(3) NOT NULL DEFAULT '',
+  fee_text varchar(64) NOT NULL DEFAULT '',
   fee_source varchar(191) NOT NULL DEFAULT '',
   season varchar(9) NOT NULL,
   is_manual tinyint(1) NOT NULL DEFAULT 0,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY provider_transfer (provider,transfer_key),
-  KEY season_date (season,transfer_date)
+  KEY season_date (season,transfer_date),
+  KEY team_in (team_in),
+  KEY team_out (team_out)
 ) $charset;";
 
 		// Piyasa değerleri: ELLE girilir; senkronizasyon bu tabloya dokunmaz.
