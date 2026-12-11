@@ -1134,7 +1134,6 @@ a.skor__takim:hover .skor__ad { text-decoration: underline; }
 	font-size: var(--fs-1);
 	text-transform: uppercase;
 	letter-spacing: var(--tracking-caps);
-	opacity: 0.85;
 }
 
 /* ===================== İstatistik liderleri ===================== */
