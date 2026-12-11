@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.8.6' );
+define( 'SUPERLIG_THEME_VERSION', '0.8.7' );
 
 /**
  * Tema özelliklerini açar.
@@ -243,6 +243,38 @@ function superlig_theme_js_class(): void {
 	wp_print_inline_script_tag( "document.documentElement.classList.add('js');" );
 }
 add_action( 'wp_head', 'superlig_theme_js_class', 0 );
+
+/**
+ * Sayfa geçişi (View Transitions) sözlerini sessizce yakalar.
+ *
+ * Neden burada: Chrome bir sayfa geçişini atladığında (ör. sekme arka plandayken) kendi oluşturduğu
+ * geçiş nesnesinin sözlerini reddeder; kimse dinlemediği için konsola "InvalidStateError: Transition was
+ * aborted" diye düşer. Gezinme yine normal tamamlanır. pagereveal ilk çizimden önce tetiklendiği için
+ * betik head'de olmalı (defer betikler yetişmez).
+ * Yalnızca pageswap / pagereveal olayındaki event.viewTransition'ın ready, finished ve
+ * updateCallbackDone sözleri yakalanır; genel bir hata yakalayıcı YOK, başka hiçbir hata susturulmaz.
+ * Tarayıcı desteklemiyorsa veya hareket azaltılmışsa event.viewTransition yoktur ve hiçbir şey yapılmaz.
+ *
+ * @return void
+ */
+function superlig_theme_view_transition_guard(): void {
+	$js = <<<'JS'
+/* Sayfa geçişi atlanınca Chrome'un reddettiği geçiş sözlerini yakala (yalnızca bunları). */
+(function () {
+	function guard(e) {
+		var vt = e.viewTransition;
+		if (!vt) return;
+		['ready', 'finished', 'updateCallbackDone'].forEach(function (k) {
+			if (vt[k] && typeof vt[k].catch === 'function') vt[k].catch(function () {});
+		});
+	}
+	window.addEventListener('pageswap', guard);
+	window.addEventListener('pagereveal', guard);
+})();
+JS;
+	wp_print_inline_script_tag( $js );
+}
+add_action( 'wp_head', 'superlig_theme_view_transition_guard', 0 );
 
 
 /**
