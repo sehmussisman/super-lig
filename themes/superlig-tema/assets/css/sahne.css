@@ -836,6 +836,17 @@
 .puan__kulup:hover .truncate { text-decoration: underline; }
 .puan__puan { font-family: var(--font-display); font-size: var(--fs-3); font-weight: 700; }
 .puan tbody tr:first-child .puan__puan { color: var(--color-gold); }
+/* Lider çizgisi: hareket-ana.js ekler (JS yoksa veya hareket azaltılmışsa yok). */
+.puan tbody th { position: relative; }
+.lider-cizgi {
+	position: absolute;
+	left: var(--space-3);
+	right: var(--space-3);
+	bottom: 0;
+	height: 2px;
+	background: var(--club-accent);
+	pointer-events: none;
+}
 
 @media (max-width: 479px) { .gizle-mobil { display: none; } }
 @media (max-width: 767px) { .gizle-tablet { display: none; } }

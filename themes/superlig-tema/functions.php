@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.8.1' );
+define( 'SUPERLIG_THEME_VERSION', '0.8.2' );
 
 /**
  * Tema özelliklerini açar.
@@ -113,6 +113,9 @@ function superlig_theme_assets(): void {
 		wp_enqueue_script( 'gsap-scrolltrigger', $uri . 'vendor/gsap/ScrollTrigger.min.js', array( 'gsap' ), $gsap, $defer );
 		wp_enqueue_script( 'gsap-customease', $uri . 'vendor/gsap/CustomEase.min.js', array( 'gsap' ), $gsap, $defer );
 		wp_enqueue_script( 'superlig-hareket', $uri . 'js/hareket.js', array( 'gsap', 'gsap-scrolltrigger', 'gsap-customease' ), $ver, $defer );
+		if ( is_front_page() ) {
+			wp_enqueue_script( 'superlig-hareket-ana', $uri . 'js/hareket-ana.js', array( 'superlig-hareket' ), $ver, $defer );
+		}
 	}
 }
 add_action( 'wp_enqueue_scripts', 'superlig_theme_assets' );
