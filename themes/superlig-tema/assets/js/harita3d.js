@@ -216,14 +216,39 @@
 
 	function setMode(next) {
 		if (next === mode || !map) return;
+		const btn = stage.querySelector('[data-mod-dugme]');
+		// Önceki stil hâlâ yükleniyorsa yeni geçiş yok (dinleyiciler birikmesin).
+		if (btn && btn.disabled) return;
 		mode = next;
 		try {
 			localStorage.setItem('sl-harita-modu', mode);
 		} catch (e) {
 			/* Gizli sekme: hatırlamadan devam. */
 		}
+		// Arazi açıkken stil değiştirilirse MapLibre yeni stil hazır olmadan araziyi çizmeye çalışır
+		// ("shaderPreludeCode" hatası). Önce kapat; addOverlays() yeni stilde kurala göre yeniden açar.
+		map.setTerrain(null);
+		// Stil yüklenene kadar düğme pasif. Odak düğmedeyse yükleme bitince geri verilir.
+		const hadFocus = btn && document.activeElement === btn;
+		let unlocked = false;
+		const unlock = () => {
+			if (unlocked || !btn) return;
+			unlocked = true;
+			btn.disabled = false;
+			btn.removeAttribute('aria-busy');
+			if (hadFocus) btn.focus();
+		};
+		if (btn) {
+			btn.disabled = true;
+			btn.setAttribute('aria-busy', 'true');
+		}
+		map.once('style.load', () => {
+			addOverlays();
+			unlock();
+		});
+		// Güvenlik: stil hiç yüklenemezse (ağ hatası) düğme sonsuza dek kilitli kalmasın.
+		setTimeout(unlock, 10000);
 		map.setStyle(styleFor(mode), { diff: false });
-		map.once('style.load', addOverlays);
 		updateModeButton();
 	}
 
