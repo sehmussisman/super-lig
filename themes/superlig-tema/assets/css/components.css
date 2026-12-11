@@ -895,14 +895,72 @@
 	font-size: var(--fs-1);
 }
 
-.site-footer h2 {
-	font-size: var(--fs-3);
-	color: var(--color-text);
+/* Lig özeti + kulüp ızgarası; kaynak listesi /hakkinda sayfasında. */
+.site-footer__ic {
+	display: grid;
+	gap: var(--space-6);
 }
 
-.site-footer ul {
+@media (min-width: 1024px) {
+	.site-footer__ic { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+
+.site-footer__bas {
+	margin: 0 0 var(--space-3);
+	color: var(--color-text);
+	font-family: var(--font-display);
+	font-size: var(--fs-2);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+
+.site-footer__bilgi { display: grid; gap: var(--space-3); margin: 0; }
+.site-footer__bilgi div { display: grid; gap: var(--space-1); }
+.site-footer__bilgi dt { color: var(--color-text-muted); font-size: var(--fs-1); }
+.site-footer__bilgi dd { margin: 0; color: var(--color-text); font-weight: 600; overflow-wrap: anywhere; }
+
+.site-footer__kulupler ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--footer-col)), 1fr));
+	gap: var(--space-1) var(--space-4);
 	margin: 0;
-	padding-left: var(--space-4);
+	padding: 0;
+	list-style: none;
+}
+
+.site-footer a { color: var(--color-text); text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+.site-footer__kulupler a { display: block; min-height: var(--tap); line-height: var(--tap); }
+
+.site-footer__alt {
+	margin-top: var(--space-6);
+	padding-top: var(--space-4);
+	border-top: var(--border-1);
+}
+
+.site-footer__alt a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--tap);
+	color: var(--color-text-muted);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+/* ============ Hakkında (kaynaklar ve gizlilik) ============ */
+.hakkinda { max-width: 72ch; }
+.hakkinda h2 { margin-top: var(--space-7); font-size: var(--fs-4); }
+.hakkinda h2:first-of-type { margin-top: var(--space-6); }
+.hakkinda p, .hakkinda li { color: var(--color-text); line-height: var(--lh-body); }
+.hakkinda ul { display: grid; gap: var(--space-3); padding-left: var(--space-5); }
+.hakkinda a { color: var(--color-text); text-underline-offset: 0.2em; }
+.hakkinda__not {
+	padding: var(--space-4);
+	background: var(--color-surface);
+	border: var(--border-1);
+	border-left: var(--space-1) solid var(--color-gold);
+	border-radius: var(--radius-2);
 }
 
 /* ============ 404 ============ */

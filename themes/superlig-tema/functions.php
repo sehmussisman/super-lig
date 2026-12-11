@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.9.3' );
+define( 'SUPERLIG_THEME_VERSION', '0.9.4' );
 
 /**
  * Tema özelliklerini açar.
@@ -100,6 +100,7 @@ function superlig_theme_assets(): void {
 		wp_enqueue_script( 'superlig-sekmeler', $uri . 'js/sekmeler.js', array(), $ver, $defer );
 		wp_enqueue_script( 'superlig-tablo', $uri . 'js/tablo.js', array(), $ver, $defer );
 		wp_enqueue_script( 'superlig-oyuncu', $uri . 'js/oyuncu.js', array(), $ver, $defer );
+		wp_enqueue_script( 'superlig-grafik', $uri . 'js/grafik.js', array(), $ver, $defer );
 	}
 
 	// Kaydırmaya bağlı hareket (GSAP, yerel kopya): yalnızca ana sayfa ve kulüp sayfası.
@@ -324,49 +325,282 @@ function superlig_theme_source_line(): void {
 }
 
 /**
- * Hafta hafta toplam puan grafiği (saf SVG, JS gerekmez, ekran okuyucu için tablo özeti).
+ * Puan eğrisi verisi: kulübün maç maç toplam puanı + aynı haftada lider, lig ortalaması, Avrupa ve düşme hattı.
  *
- * @param array<int,array{hafta:int,puan:int,sonuc:string,rakip:string}> $series Seri.
+ * "Hafta" = takımın kaçıncı maçı. O haftanın sırası yalnızca puana göre hesaplanır (averaj yok).
+ * Avrupa / düşme sıraları puan tablosundaki bölge notlarından okunur (sağlayıcının verdiği bölge bilgisi).
+ *
+ * @param string $team_id Sağlayıcı takım kimliği.
+ * @return array<string,mixed>
+ */
+function superlig_theme_chart_data( string $team_id ): array {
+	$seen = array();
+	$cum  = array();
+	$club = array();
+	foreach ( array_reverse( superlig_get_fixtures( '', 'played' ) ) as $f ) {
+		if ( isset( $seen[ $f['id'] ] ) || null === $f['ev_gol'] ) {
+			continue;
+		}
+		$seen[ $f['id'] ] = true;
+		foreach ( array( $f['ev_id'], $f['dep_id'] ) as $t ) {
+			$res          = superlig_result_for( $f, $t );
+			$prev         = empty( $cum[ $t ] ) ? 0 : (int) end( $cum[ $t ] );
+			$cum[ $t ][]  = $prev + ( 'G' === $res ? 3 : ( 'B' === $res ? 1 : 0 ) );
+			if ( $t === $team_id ) {
+				$home   = $f['ev_id'] === $team_id;
+				$club[] = array(
+					'puan'  => (int) end( $cum[ $t ] ),
+					'sonuc' => $res,
+					'rakip' => $home ? $f['dep']['ad'] : $f['ev']['ad'],
+					'yer'   => $home ? __( 'İç saha', 'superlig' ) : __( 'Deplasman', 'superlig' ),
+					'skor'  => $home ? $f['ev_gol'] . '–' . $f['dep_gol'] : $f['dep_gol'] . '–' . $f['ev_gol'],
+					'gun'   => $f['gun'],
+				);
+			}
+		}
+	}
+
+	// Bölge sıraları: Avrupa = notu olan, "düşme" içermeyen en alt sıra; düşme = "düşme" notlu en üst sıra.
+	$eu  = 0;
+	$rel = 0;
+	foreach ( superlig_get_standings_view() as $r ) {
+		if ( '' === $r['bolge'] ) {
+			continue;
+		}
+		if ( false !== mb_stripos( $r['bolge'], 'düşme' ) ) {
+			$rel = $rel ? min( $rel, (int) $r['sira'] ) : (int) $r['sira'];
+		} else {
+			$eu = max( $eu, (int) $r['sira'] );
+		}
+	}
+	$st   = superlig_get_team_standing( $team_id );
+	$rank = $st ? (int) $st['rank_no'] : 0;
+
+	$weeks = $cum ? max( array_map( 'count', $cum ) ) : 0;
+	$lines = array(
+		'lider' => array(),
+		'ort'   => array(),
+		'eu'    => array(),
+		'rel'   => array(),
+	);
+	for ( $k = 1; $k <= $weeks; $k++ ) {
+		$pts = array();
+		foreach ( $cum as $c ) {
+			$pts[] = (int) $c[ min( $k, count( $c ) ) - 1 ];
+		}
+		rsort( $pts );
+		$lines['lider'][] = $pts[0];
+		$lines['ort'][]   = round( array_sum( $pts ) / count( $pts ), 1 );
+		if ( $eu && isset( $pts[ $eu - 1 ] ) ) {
+			$lines['eu'][] = $pts[ $eu - 1 ];
+		}
+		if ( $rel && isset( $pts[ $rel - 1 ] ) ) {
+			$lines['rel'][] = $pts[ $rel - 1 ];
+		}
+	}
+	return array(
+		'club'  => $club,
+		'lines' => array_filter( $lines ),
+		'weeks' => $weeks,
+		'rank'  => $rank,
+		'eu'    => $eu,
+		'rel'   => $rel,
+	);
+}
+
+/**
+ * Sezonun puan eğrisi: saf SVG + HTML etiketler, sunucuda üretilir; JS olmadan da tam görünür.
+ * JS (grafik.js) yalnızca ipucunu ekler: fare, dokunma ve ok tuşları.
+ *
+ * Çizgiler viewBox 0–100 alanında ve preserveAspectRatio="none" (her genişliğe yayılır, kalınlık sabit);
+ * yazılar ve G/B/M işaretleri bozulmasın diye yüzde konumlu HTML öğeleridir.
+ *
+ * @param string $team_id Sağlayıcı takım kimliği.
  * @return void
  */
-function superlig_theme_points_chart( array $series ): void {
-	if ( count( $series ) < 2 ) {
+function superlig_theme_points_chart( string $team_id ): void {
+	$d     = superlig_theme_chart_data( $team_id );
+	$club  = $d['club'];
+	$n     = count( $club );
+	$weeks = max( $d['weeks'], $n );
+
+	if ( 0 === $n ) {
+		echo '<figure class="grafik grafik--bos"><div class="grafik__bos"><p>' . esc_html__( 'Henüz oynanmış maç yok.', 'superlig' ) . '</p></div></figure>';
 		return;
 	}
-	$w     = 640;
-	$h     = 220;
-	$pad   = 28;
-	$n     = count( $series );
-	$max   = max( 3, (int) ceil( max( array_column( $series, 'puan' ) ) / 5 ) * 5 );
-	$x     = static fn( int $i ) => $pad + ( $w - 2 * $pad ) * ( $i / max( 1, $n - 1 ) );
-	$y     = static fn( int $p ) => $h - $pad - ( $h - 2 * $pad ) * ( $p / $max );
-	$pts   = array();
-	foreach ( $series as $i => $s ) {
-		$pts[] = round( $x( $i ), 1 ) . ',' . round( $y( $s['puan'] ), 1 );
+
+	$all  = array_merge( array_column( $club, 'puan' ), ...array_values( $d['lines'] ) );
+	$top  = max( 1, (float) max( $all ) );
+	$step = $top <= 30 ? 5 : 10;
+	$ymax = (int) ( ceil( $top / $step ) * $step );
+	$px   = static fn( int $k ): float => $weeks > 1 ? round( ( $k - 1 ) / ( $weeks - 1 ) * 100, 2 ) : 50.0;
+	$py   = static fn( float $v ): float => round( 100 - $v / $ymax * 100, 2 );
+	$poly = static function ( array $vals ) use ( $px, $py ): string {
+		$p = array();
+		foreach ( array_values( $vals ) as $i => $v ) {
+			$p[] = $px( $i + 1 ) . ',' . $py( (float) $v );
+		}
+		return implode( ' ', $p );
+	};
+
+	$names = array(
+		'lider' => __( 'Lider', 'superlig' ),
+		'ort'   => __( 'Ort.', 'superlig' ),
+		'eu'    => __( 'Avrupa', 'superlig' ),
+		'rel'   => __( 'Düşme', 'superlig' ),
+	);
+	$last = end( $club );
+
+	// Çizgi sonu etiketleri: dikeyde çakışmasın diye en az %9 aralıkla itilir (200 px yükseklikte ~18 px).
+	$labels   = array();
+	$labels[] = array(
+		'k' => 'kulup',
+		'y' => $py( $last['puan'] ),
+		't' => $last['puan'] . ' P' . ( $d['rank'] ? ' · ' . $d['rank'] . '.' : '' ),
+	);
+	foreach ( $d['lines'] as $key => $vals ) {
+		$v = (float) end( $vals );
+		if ( 'lider' === $key && 1 === $d['rank'] ) {
+			continue; // Kulüp zaten lider: aynı çizgi.
+		}
+		$labels[] = array(
+			'k' => $key,
+			'y' => $py( $v ),
+			't' => $names[ $key ] . ' ' . number_format_i18n( $v, floor( $v ) === $v ? 0 : 1 ),
+		);
 	}
-	$line = implode( ' ', $pts );
-	$area = $line . ' ' . round( $x( $n - 1 ), 1 ) . ',' . ( $h - $pad ) . ' ' . $pad . ',' . ( $h - $pad );
-	$last = end( $series );
+	usort( $labels, static fn( $a, $b ) => $a['y'] <=> $b['y'] );
+	$gap = 9;
+	for ( $i = 1, $c = count( $labels ); $i < $c; $i++ ) {
+		$labels[ $i ]['y'] = max( $labels[ $i ]['y'], $labels[ $i - 1 ]['y'] + $gap );
+	}
+	$over = $labels ? end( $labels )['y'] - 100 : 0;
+	if ( $over > 0 ) {
+		foreach ( $labels as &$l ) {
+			$l['y'] = max( 0, $l['y'] - $over );
+		}
+		unset( $l );
+	}
+
+	$desc = sprintf(
+		/* translators: 1: hafta 2: puan 3: sıra */
+		__( '%1$d maçta %2$d puan, %3$d. sırada.', 'superlig' ),
+		$n,
+		$last['puan'],
+		$d['rank']
+	);
+	if ( ! empty( $d['lines']['lider'] ) ) {
+		$desc .= ' ' . sprintf( /* translators: %d: puan */ __( 'Lider %d puanda.', 'superlig' ), (int) end( $d['lines']['lider'] ) );
+	}
+	$letters = array(
+		'G' => __( 'galibiyet', 'superlig' ),
+		'B' => __( 'beraberlik', 'superlig' ),
+		'M' => __( 'mağlubiyet', 'superlig' ),
+	);
 	?>
-	<figure class="grafik">
-		<svg viewBox="0 0 <?php echo (int) $w; ?> <?php echo (int) $h; ?>" role="img" aria-labelledby="grafik-baslik grafik-ozet" preserveAspectRatio="none">
-			<title id="grafik-baslik"><?php esc_html_e( 'Hafta hafta toplam puan', 'superlig' ); ?></title>
-			<desc id="grafik-ozet"><?php echo esc_html( sprintf( /* translators: 1: hafta 2: puan */ __( '%1$d haftada %2$d puan.', 'superlig' ), $n, $last['puan'] ) ); ?></desc>
-			<?php for ( $g = 0; $g <= $max; $g += 5 ) : ?>
-				<line class="grafik__izgara" x1="<?php echo (int) $pad; ?>" x2="<?php echo (int) ( $w - $pad ); ?>" y1="<?php echo esc_attr( (string) round( $y( $g ), 1 ) ); ?>" y2="<?php echo esc_attr( (string) round( $y( $g ), 1 ) ); ?>" />
-				<text class="grafik__eksen" x="4" y="<?php echo esc_attr( (string) round( $y( $g ) + 4, 1 ) ); ?>"><?php echo (int) $g; ?></text>
-			<?php endfor; ?>
-			<polygon class="grafik__alan" points="<?php echo esc_attr( $area ); ?>" />
-			<polyline class="grafik__cizgi" points="<?php echo esc_attr( $line ); ?>" pathLength="1" />
-			<?php foreach ( $series as $i => $s ) : ?>
-				<circle class="grafik__nokta grafik__nokta--<?php echo esc_attr( strtolower( $s['sonuc'] ) ); ?>" cx="<?php echo esc_attr( (string) round( $x( $i ), 1 ) ); ?>" cy="<?php echo esc_attr( (string) round( $y( $s['puan'] ), 1 ) ); ?>" r="5"><title><?php echo esc_html( sprintf( '%d. hafta · %s · %s · %d P', $s['hafta'], $s['rakip'], $s['sonuc'], $s['puan'] ) ); ?></title></circle>
-			<?php endforeach; ?>
-		</svg>
-		<figcaption class="kaynak"><?php esc_html_e( 'Noktalar: yeşil galibiyet, gri beraberlik, kırmızı mağlubiyet (üzerine gelince ayrıntı).', 'superlig' ); ?></figcaption>
+	<figure class="grafik" data-grafik>
+		<div class="grafik__cerceve">
+			<div class="grafik__y num" aria-hidden="true">
+				<?php for ( $g = 0; $g <= $ymax; $g += $step ) : ?>
+					<span style="top:<?php echo esc_attr( (string) $py( $g ) ); ?>%"><?php echo (int) $g; ?></span>
+				<?php endfor; ?>
+			</div>
+
+			<div class="grafik__alan" data-grafik-alan tabindex="0" role="group" aria-label="<?php esc_attr_e( 'Puan eğrisi. Haftalar arasında ok tuşlarıyla gezinin.', 'superlig' ); ?>">
+				<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-labelledby="grafik-baslik grafik-ozet" focusable="false">
+					<title id="grafik-baslik"><?php esc_html_e( 'Sezonun puan eğrisi', 'superlig' ); ?></title>
+					<desc id="grafik-ozet"><?php echo esc_html( $desc ); ?></desc>
+					<?php for ( $g = 0; $g <= $ymax; $g += $step ) : ?>
+						<line class="grafik__izgara" x1="0" x2="100" y1="<?php echo esc_attr( (string) $py( $g ) ); ?>" y2="<?php echo esc_attr( (string) $py( $g ) ); ?>" />
+					<?php endfor; ?>
+					<?php foreach ( array( 'rel', 'eu', 'ort', 'lider' ) as $key ) : ?>
+						<?php if ( ! empty( $d['lines'][ $key ] ) ) : ?>
+							<polyline class="grafik__cizgi grafik__cizgi--<?php echo esc_attr( $key ); ?>" points="<?php echo esc_attr( $poly( $d['lines'][ $key ] ) ); ?>" />
+						<?php endif; ?>
+					<?php endforeach; ?>
+					<polyline class="grafik__cizgi grafik__cizgi--kulup" points="<?php echo esc_attr( $poly( array_column( $club, 'puan' ) ) ); ?>" />
+				</svg>
+				<?php
+				foreach ( $club as $i => $s ) :
+					$k   = $i + 1;
+					$tip = sprintf( '%d. hafta · %s · %s (%s) · %s %s · %d P', $k, $s['gun'], $s['rakip'], $s['yer'], $s['sonuc'], $s['skor'], $s['puan'] );
+					if ( isset( $d['lines']['lider'][ $i ] ) ) {
+						$tip .= ' · ' . $names['lider'] . ' ' . (int) $d['lines']['lider'][ $i ];
+					}
+					?>
+					<span class="grafik__isaret grafik__isaret--<?php echo esc_attr( strtolower( $s['sonuc'] ) ); ?>" style="left:<?php echo esc_attr( (string) $px( $k ) ); ?>%;top:<?php echo esc_attr( (string) $py( $s['puan'] ) ); ?>%" data-ipucu="<?php echo esc_attr( $tip ); ?>" aria-hidden="true"></span>
+				<?php endforeach; ?>
+				<span class="grafik__kilavuz" data-kilavuz hidden></span>
+				<p class="grafik__ipucu num" data-ipucu-kutu aria-live="polite" hidden></p>
+				<span class="grafik__ortu" aria-hidden="true"></span>
+			</div>
+
+			<div class="grafik__etiketler num" aria-hidden="true">
+				<?php foreach ( $labels as $l ) : ?>
+					<span class="grafik__etiket grafik__etiket--<?php echo esc_attr( $l['k'] ); ?>" style="top:<?php echo esc_attr( (string) $l['y'] ); ?>%"><?php echo esc_html( $l['t'] ); ?></span>
+				<?php endforeach; ?>
+			</div>
+
+			<div class="grafik__x num" aria-hidden="true">
+				<?php for ( $k = 1; $k <= $weeks; $k++ ) : ?>
+					<?php if ( 1 === $k || 0 === $k % 5 || ( $k === $weeks && $k % 5 > 2 ) ) : ?>
+						<span style="left:<?php echo esc_attr( (string) $px( $k ) ); ?>%"><?php echo (int) $k; ?></span>
+					<?php endif; ?>
+				<?php endfor; ?>
+			</div>
+		</div>
+
+		<figcaption class="grafik__aciklama">
+			<span class="grafik__lejant"><span class="grafik__isaret grafik__isaret--g" aria-hidden="true"></span>G <?php echo esc_html( $letters['G'] ); ?></span>
+			<span class="grafik__lejant"><span class="grafik__isaret grafik__isaret--b" aria-hidden="true"></span>B <?php echo esc_html( $letters['B'] ); ?></span>
+			<span class="grafik__lejant"><span class="grafik__isaret grafik__isaret--m" aria-hidden="true"></span>M <?php echo esc_html( $letters['M'] ); ?></span>
+			<span class="grafik__not">
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: Avrupa sırası 2: düşme sırası */
+						__( 'X: hafta (takımın maç sayısı) · Y: toplam puan. İnce çizgiler lider ve lig ortalaması; kesikli çizgiler o haftaki %1$d. (Avrupa) ve %2$d. (düşme) sıranın puanı. Haftalık sıra yalnızca puana göredir.', 'superlig' ),
+						$d['eu'],
+						$d['rel']
+					)
+				);
+				?>
+			</span>
+		</figcaption>
+
+		<details class="grafik__tablo">
+			<summary><?php esc_html_e( 'Tablo olarak göster', 'superlig' ); ?></summary>
+			<div class="tablo-kap">
+				<table class="tablo num">
+					<caption class="sr-only"><?php esc_html_e( 'Hafta hafta puan', 'superlig' ); ?></caption>
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'Hafta', 'superlig' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Rakip', 'superlig' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Sonuç', 'superlig' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Puan', 'superlig' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Lider', 'superlig' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Lig ort.', 'superlig' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $club as $i => $s ) : ?>
+							<tr>
+								<th scope="row"><?php echo (int) ( $i + 1 ); ?></th>
+								<td><?php echo esc_html( $s['rakip'] . ' (' . $s['yer'] . ')' ); ?></td>
+								<td><?php echo esc_html( $s['sonuc'] . ' ' . $s['skor'] ); ?></td>
+								<td><?php echo (int) $s['puan']; ?></td>
+								<td><?php echo isset( $d['lines']['lider'][ $i ] ) ? (int) $d['lines']['lider'][ $i ] : '—'; ?></td>
+								<td><?php echo isset( $d['lines']['ort'][ $i ] ) ? esc_html( number_format_i18n( (float) $d['lines']['ort'][ $i ], 1 ) ) : '—'; ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		</details>
 	</figure>
 	<?php
 }
-
 
 /**
  * Kaynak atfı satırı (Wikipedia vb.). Metin alıntılarında CC BY-SA lisans bağlantısı eklenir.

@@ -259,6 +259,22 @@ class Superlig_Wiki {
 	}
 
 	/**
+	 * Kulüp adı → karşılaştırma anahtarı: küçük harf, Türkçe harfler sadeleşir, kulüp ekleri atılır.
+	 * "Amed SFK", "Amedspor", "Amed Sportif Faaliyetler" → "amed". Yalnızca BAĞLANTISIZ düz metin için
+	 * yedek olarak kullanılır (bağlantılar zaten yönlendirme çözümüyle eşleşir).
+	 *
+	 * @param string $name Ad.
+	 * @return string
+	 */
+	public static function club_key( string $name ): string {
+		$s = mb_strtolower( preg_replace( '/\s*\(.*?\)/u', '', $name ), 'UTF-8' );
+		$s = strtr( $s, array( 'ı' => 'i', 'i̇' => 'i', 'ş' => 's', 'ğ' => 'g', 'ü' => 'u', 'ö' => 'o', 'ç' => 'c', 'â' => 'a', 'î' => 'i', 'û' => 'u' ) );
+		$s = preg_replace( '/\b(sportif faaliyetler|spor kulubu|futbol kulubu|futbol takimi|a\.?s\.?|s\.?f\.?k\.?|j\.?k\.?|f\.?k\.?|s\.?k\.?)(?=\s|$)/u', ' ', $s );
+		$s = preg_replace( '/[^a-z0-9]+/', '', (string) $s );
+		return (string) preg_replace( '/spor$/', '', $s );
+	}
+
+	/**
 	 * Bir wikitable'ı satır/hücre dizisine çevirir. Başlık satırları atlanır.
 	 *
 	 * @param string $text  Sayfa wikitext'i.
@@ -673,8 +689,14 @@ class Superlig_Wiki {
 		$table = $wpdb->prefix . 'sl_transfers';
 		$now   = current_time( 'mysql', true );
 		$names = array();
+		$alias = array();
 		foreach ( $clubs as $post_id => $c ) {
 			$names[ $c['api'] ] = get_the_title( $post_id );
+			foreach ( array( get_the_title( $post_id ), $c['tr'] ) as $nm ) {
+				if ( '' !== self::club_key( $nm ) ) {
+					$alias[ self::club_key( $nm ) ] = array( $post_id, $c['api'] );
+				}
+			}
 		}
 		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		// Bu kaynaktan gelen eski satırları yenileriyle değiştir (elle girilenlere dokunma).
@@ -685,7 +707,7 @@ class Superlig_Wiki {
 			if ( '' === $club_api ) {
 				continue;
 			}
-			[ , $other_api ] = $ours[ $lc[ $r['other'] ] ?? $r['other'] ] ?? array( 0, '' );
+			[ , $other_api ] = $ours[ $lc[ $r['other'] ] ?? $r['other'] ] ?? ( '' === $r['other'] ? ( $alias[ self::club_key( $r['oname'] ) ] ?? array( 0, '' ) ) : array( 0, '' ) );
 			$in       = 'gelen' === $r['dir'] ? $club_api : $other_api;
 			$out      = 'gelen' === $r['dir'] ? $other_api : $club_api;
 			$in_name  = '' !== $in ? ( $names[ $in ] ?? '' ) : $r['oname'];

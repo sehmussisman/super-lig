@@ -898,11 +898,22 @@ th[aria-sort="descending"] .sirala::after { content: " ↓"; opacity: 1; }
 .mac-merkezi { display: grid; gap: var(--space-6); }
 @media (min-width: 1024px) { .mac-merkezi { grid-template-columns: 1fr 1fr; } }
 
-.skor-listesi { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+/* Tek yapı: [tarih | maç | sonuç]. Sonuç sütunu (G/B/M) her kartta ayrılı; listedeki kartlar subgrid ile hizalı. */
+.skor-listesi {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr) var(--space-5);
+	column-gap: var(--space-3);
+	row-gap: var(--space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
 
 .skor {
 	display: grid;
-	grid-template-columns: 84px 1fr auto;
+	grid-column: 1 / -1;
+	grid-template-columns: max-content minmax(0, 1fr) var(--space-5);
+	grid-template-columns: subgrid;
 	align-items: center;
 	gap: var(--space-3);
 	padding: var(--space-2) var(--space-3);
@@ -912,7 +923,8 @@ th[aria-sort="descending"] .sirala::after { content: " ↓"; opacity: 1; }
 	transition: border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .skor:hover { border-color: var(--color-text-muted); transform: translateX(2px); }
-.skor__tarih { color: var(--color-text-muted); font-size: var(--fs-1); }
+.skor__tarih { color: var(--color-text-muted); font-size: var(--fs-1); white-space: nowrap; }
+.skor > :nth-child(3) { justify-self: end; }
 .skor__govde { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-3); min-width: 0; }
 .skor__takim { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--color-text); text-decoration: none; font-size: var(--fs-1); font-weight: 600; }
 .skor__takim:last-child { flex-direction: row-reverse; text-align: right; }
@@ -929,7 +941,8 @@ a.skor__takim:hover .skor__ad { text-decoration: underline; }
 	line-height: var(--lh-tight);
 }
 @media (max-width: 479px) {
-	.skor { grid-template-columns: 1fr auto; }
+	.skor-listesi { grid-template-columns: minmax(0, 1fr) var(--space-5); }
+	.skor { grid-template-columns: minmax(0, 1fr) var(--space-5); grid-template-columns: subgrid; }
 	.skor__tarih { grid-column: 1 / -1; }
 }
 
@@ -962,7 +975,7 @@ a.skor__takim:hover .skor__ad { text-decoration: underline; }
 
 /* Kulüp kartı: sıra rozeti ve şerit */
 .kulup-kart { position: relative; overflow: hidden; }
-.kulup-kart__sira { display: grid; justify-items: end; margin-left: auto; }
+.kulup-kart__sira { display: grid; flex: 0 0 auto; justify-items: end; margin-left: auto; white-space: nowrap; }
 .kulup-kart__sira .num { font-family: var(--font-display); font-size: var(--fs-5); font-weight: 700; line-height: var(--lh-tight); }
 .kulup-kart__sira small { color: var(--color-text-muted); font-size: var(--fs-1); }
 .kulup-kart__serit {
@@ -1079,28 +1092,110 @@ a.skor__takim:hover .skor__ad { text-decoration: underline; }
 .oyuncu__ist { display: flex; gap: var(--space-3); margin-top: var(--space-1); font-size: var(--fs-1); font-weight: 600; }
 
 /* ===================== Puan grafiği ===================== */
+/* ============ Sezonun puan eğrisi ============
+   Izgara: [Y ekseni | çizim alanı | çizgi sonu etiketleri] / [çizim | X ekseni].
+   Çizgiler SVG (preserveAspectRatio none, sabit kalınlık); yazı ve işaretler yüzde konumlu HTML. */
 .grafik { margin: 0 0 var(--space-3); padding: var(--space-4); background: var(--color-surface); border: var(--border-1); border-radius: var(--radius-3); }
-.grafik svg { display: block; width: 100%; height: 220px; overflow: visible; }
-.grafik__izgara { stroke: var(--color-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.grafik__eksen { fill: var(--color-text-muted); font-size: 11px; font-family: var(--font-body); }
-.grafik__alan { fill: var(--club-accent); opacity: 0.12; }
-.grafik__cizgi {
-	fill: none;
-	stroke: var(--club-accent);
-	stroke-width: 3;
-	stroke-linejoin: round;
-	vector-effect: non-scaling-stroke;
-	stroke-dasharray: 1;
-	stroke-dashoffset: 1;
-	animation: ciz 1.6s var(--ease-cine) 300ms forwards;
+.grafik__cerceve {
+	display: grid;
+	grid-template-columns: var(--space-6) minmax(0, 1fr) var(--chart-label-w);
+	grid-template-rows: var(--chart-h) auto;
+	column-gap: var(--space-2);
 }
-@keyframes ciz { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .grafik__cizgi { animation: none; stroke-dashoffset: 0; } }
-.grafik__nokta { stroke: var(--color-bg); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.grafik__nokta--g { fill: var(--state-win); }
-.grafik__nokta--b { fill: var(--state-draw); }
-.grafik__nokta--m { fill: var(--state-loss); }
-.grafik figcaption { margin-top: var(--space-2); }
+.grafik__y, .grafik__etiketler, .grafik__x { position: relative; color: var(--color-text-muted); font-size: var(--fs-1); line-height: var(--lh-tight); }
+.grafik__y span { position: absolute; right: 0; transform: translateY(-50%); }
+.grafik__x { grid-column: 2; height: var(--space-6); }
+.grafik__x span { position: absolute; top: var(--space-2); transform: translateX(-50%); }
+
+.grafik__alan { position: relative; touch-action: pan-y; border-radius: var(--radius-1); cursor: crosshair; }
+.grafik__alan:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.grafik__alan svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.grafik__izgara { stroke: var(--color-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grafik__cizgi { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.grafik__cizgi--kulup { stroke: var(--club-accent); stroke-width: 3; }
+.grafik__cizgi--lider, .grafik__cizgi--ort { stroke: var(--color-text-muted); stroke-width: 1; }
+.grafik__cizgi--eu, .grafik__cizgi--rel { stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linecap: butt; }
+.grafik__cizgi--eu { stroke: var(--color-text-muted); }
+.grafik__cizgi--rel { stroke: var(--state-loss); }
+
+/* G/B/M: renge ek olarak şekil (daire / eşkenar dörtgen / aşağı üçgen) */
+.grafik__isaret {
+	position: absolute;
+	z-index: 1;
+	width: var(--space-3);
+	height: var(--space-3);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+	transition: transform var(--dur-1) var(--ease-out);
+}
+.grafik__isaret--g { background: var(--state-win); border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--color-surface); }
+.grafik__isaret--b { background: var(--state-draw); transform: translate(-50%, -50%) rotate(45deg) scale(0.8); box-shadow: 0 0 0 2px var(--color-surface); }
+.grafik__isaret--m { background: var(--state-loss); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.grafik__isaret.is-aktif { transform: translate(-50%, -50%) scale(1.5); }
+.grafik__isaret--b.is-aktif { transform: translate(-50%, -50%) rotate(45deg) scale(1.2); }
+
+.grafik__kilavuz { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--color-text-muted); pointer-events: none; }
+.grafik__ipucu {
+	position: absolute;
+	top: 0;
+	z-index: 3;
+	max-width: min(100%, var(--chart-tip-w));
+	margin: 0;
+	padding: var(--space-1) var(--space-2);
+	color: var(--color-text);
+	background: var(--color-bg);
+	border: var(--border-1);
+	border-radius: var(--radius-1);
+	font-size: var(--fs-1);
+	line-height: var(--lh-snug);
+	transform: translateX(-50%);
+	pointer-events: none;
+	width: max-content;
+}
+.grafik__ipucu[data-yon="sol"] { transform: translateX(-100%); }
+.grafik__ipucu[data-yon="sag"] { transform: none; }
+
+/* Çizgi sonu etiketleri (doğrudan etiket, lejant yerine) */
+.grafik__etiket { position: absolute; left: 0; max-width: 100%; transform: translateY(-50%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grafik__etiket--kulup { padding-left: var(--space-2); border-left: 3px solid var(--club-accent); color: var(--color-text); font-weight: 700; }
+.grafik__etiket--rel { color: var(--state-loss); }
+
+.grafik__aciklama { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); color: var(--color-text-muted); font-size: var(--fs-1); }
+.grafik__lejant { display: inline-flex; align-items: center; gap: var(--space-2); }
+.grafik__lejant .grafik__isaret { position: relative; transform: none; }
+.grafik__lejant .grafik__isaret--b { transform: rotate(45deg) scale(0.8); }
+.grafik__not { flex-basis: 100%; line-height: var(--lh-snug); }
+
+.grafik__tablo { margin-top: var(--space-3); }
+.grafik__tablo summary { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--color-text); cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Boş durum: grafikle aynı yükseklik (CLS 0) */
+.grafik__bos { display: grid; place-items: center; height: calc(var(--chart-h) + var(--space-6)); color: var(--color-text-muted); }
+.grafik__bos p { margin: 0; }
+
+/* Giriş: örtü katmanı sağa doğru çekilir (scaleX, kaydırmaya bağlı; yalnızca transform). Desteklenmezse örtü yok. */
+.grafik__ortu {
+	position: absolute;
+	inset: calc(-1 * var(--space-2));
+	z-index: 2;
+	background: var(--color-surface);
+	transform: scaleX(0);
+	transform-origin: right center;
+	pointer-events: none;
+}
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.grafik__ortu { animation: grafik-ortu linear both; animation-timeline: view(); animation-range: entry 10% entry 100%; }
+	}
+}
+@keyframes grafik-ortu { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+@media (max-width: 479px) {
+	.grafik { padding: var(--space-3); }
+	.grafik__cerceve { grid-template-columns: var(--space-5) minmax(0, 1fr) var(--chart-label-w-sm); grid-template-rows: var(--chart-h-sm) auto; }
+	.grafik__isaret { width: var(--space-2); height: var(--space-2); }
+	.grafik__bos { height: calc(var(--chart-h-sm) + var(--space-6)); }
+}
 
 /* ===================== Arma rozeti ===================== */
 /* Arma açık diskte durur: her armanın kendi renkleri okunur; dış halka kulüp rengi. */
@@ -1122,6 +1217,18 @@ a.skor__takim:hover .skor__ad { text-decoration: underline; }
 	box-shadow: 0 0 0 2px var(--c1), 0 0 0 3px var(--color-bg);
 }
 .rozet--buyuk.rozet--logo { padding: 14%; }
+
+/* Ortak arma kuralı (harita sahnesi hariç): yüzde iç boşluk KAPSAYICIYA göre hesaplanır ve geniş
+   kartlarda görseli sıfıra sıkıştırıyordu. Görsel daireye göre boyutlanır, oranı korunur. */
+/* Tek, belirli boyutlu hücre: yüzde yükseklik çözülsün; dikey armalar satırı büyütmesin. */
+.rozet.rozet--logo:not(.sahne *) { padding: 0; grid-template: 100% / 100%; }
+.rozet.rozet--logo:not(.sahne *) img {
+	width: var(--crest-fit);
+	height: var(--crest-fit);
+	min-width: 0;
+	min-height: 0;
+	object-fit: contain;
+}
 
 /* ===================== Kulüp hero: teknik direktör ===================== */
 .kulup-hero__td {
@@ -1540,6 +1647,7 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .sergi__dev { display: none; }
 .sergi__arma {
 	display: grid;
+	grid-template: 100% / 100%; /* Ortak arma kuralıyla aynı: yüzde yükseklik çözülsün, dikey arma taşmasın. */
 	place-items: center;
 	width: 112px;
 	aspect-ratio: 1;
@@ -1548,7 +1656,7 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	border-radius: var(--radius-full);
 	box-shadow: 0 0 0 3px var(--club-2);
 }
-.sergi__arma img { width: 76%; height: 76%; object-fit: contain; }
+.sergi__arma img { width: var(--crest-fit); height: var(--crest-fit); min-width: 0; min-height: 0; object-fit: contain; }
 .sergi__monogram { color: var(--color-ink); font-family: var(--font-display); font-size: var(--fs-6); font-weight: 700; }
 .sergi__ust { margin: 0; font-size: var(--fs-1); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-caps); display: flex; gap: var(--space-2); }
 .sergi__ad { margin: var(--space-1) 0 var(--space-3); color: inherit; font-family: var(--font-display); font-size: var(--fs-6); font-weight: 700; line-height: 0.95; text-transform: uppercase; }

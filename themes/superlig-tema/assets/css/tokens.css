@@ -113,6 +113,13 @@
 	--container: 1280px;
 	--header-h: 64px;
 	--tap: 44px; /* En küçük dokunma alanı */
+	--crest-fit: 70%; /* Armanın daire içindeki boyu: kare/kalkan armanın köşesi de daireye sığar (√2/2 ≈ %70,7) */
+	--footer-col: 9rem; /* Alt bilgideki kulüp ızgarasının en dar sütunu */
+	--chart-h: 240px;          /* Puan eğrisi çizim alanı yüksekliği */
+	--chart-h-sm: 200px;
+	--chart-label-w: 6.5rem;   /* Çizgi sonu etiket sütunu */
+	--chart-label-w-sm: 4.75rem;
+	--chart-tip-w: 18rem;      /* İpucu en geniş */
 
 	/* --- Odak halkası (zemine karşı altın, 10.39:1) --- */
 	--focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-gold);

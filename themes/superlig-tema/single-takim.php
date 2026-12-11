@@ -32,7 +32,6 @@ while ( have_posts() ) :
 	$superlig_next    = array_values( array_filter( $superlig_matches, static fn( $f ) => in_array( $f['durum'], array( 'planli', 'canli', 'ertelendi' ), true ) ) );
 	$superlig_squad   = superlig_get_squad( $superlig_api );
 	$superlig_prof    = superlig_get_player_profiles( $superlig_api );
-	$superlig_series  = superlig_get_points_series( $superlig_api );
 	$superlig_pos     = array(
 		'K' => __( 'Kaleciler', 'superlig' ),
 		'D' => __( 'Defans', 'superlig' ),
@@ -140,10 +139,8 @@ while ( have_posts() ) :
 							<?php get_template_part( 'template-parts/mac-listesi', null, array( 'maclar' => array_slice( $superlig_played, 0, 1 ), 'takim' => $superlig_api, 'bos' => __( 'Henüz oynanmış maç yok.', 'superlig' ) ) ); ?>
 						</div>
 					</div>
-					<?php if ( count( $superlig_series ) > 1 ) : ?>
-						<h3 class="ara-baslik"><?php esc_html_e( 'Sezonun puan eğrisi', 'superlig' ); ?></h3>
-						<?php superlig_theme_points_chart( $superlig_series ); ?>
-					<?php endif; ?>
+					<h3 class="ara-baslik"><?php esc_html_e( 'Sezonun puan eğrisi', 'superlig' ); ?></h3>
+					<?php superlig_theme_points_chart( $superlig_api ); ?>
 					<p><?php superlig_theme_source_line(); ?></p>
 				</section>
 

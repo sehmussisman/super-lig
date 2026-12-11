@@ -196,10 +196,10 @@ noscript · uzun metin (uzun kulüp/oyuncu/sponsor adları taşmaz) · arama son
 ## F. Harita
 
 - **MapLibre GL 5.x (UMD, yerel kopya) + OpenFreeMap vektör karoları (OSM)**, gerçek bina yükseklikleriyle 3D (Şehmus onayı 2026-12-09; Leaflet kaldırıldı).
-  Karolar yalnızca görsel altlıktır; ziyaretçinin IP'si OpenFreeMap'e gider, bu alt bilgide ve hakkında sayfasında yazar.
+  Karolar yalnızca görsel altlıktır; ziyaretçinin IP'si OpenFreeMap'e gider, bu `/hakkinda` sayfasında yazar.
   **Güncelleme (Şehmus: "en kalitelisini seç, ücret/hesap olmasın"):** uydu görüntüsü **Esri World Imagery** (anahtarsız,
   ticari olmayan kullanım, atıf zorunlu) + arazi **AWS Terrain Tiles** (Terrarium DEM, açık veri) + gökyüzü/sis. Yakında
-  vektör bina blokları kaybolur, gerçek fotoğraf görünür. IP'nin Esri ve AWS'ye de gittiği alt bilgide yazar.
+  vektör bina blokları kaybolur, gerçek fotoğraf görünür. IP'nin Esri ve AWS'ye de gittiği `/hakkinda` sayfasında yazar.
   Proje ticarileşirse Esri koşulları yeniden değerlendirilmeli.
   **Google Haritalar havası (2026-12-09):** iki mod — "Uydu" (tam parlak uydu + beyaz yol/yer adları, varsayılan) ve
   "Harita" (OpenFreeMap Liberty stili); sol alttaki düğmeyle seçilir, tercih `localStorage`'da. Genel görünüm düz ve kuzey yukarıda;
@@ -217,6 +217,10 @@ noscript · uzun metin (uzun kulüp/oyuncu/sponsor adları taşmaz) · arama son
 - Klavye: işaretler odaklanabilir, `aria-label`'lı, Enter ile açılır.
 - Veri `/wp-json/superlig/v1/harita` adresinden tek istekte gelir.
 - Haritanın altında canlı istatistik kartları, puan durumu özeti, kulüp ızgarası: **sunucuda HTML**, haritasız da tam kullanılabilir.
+- **Alt bilgi (Şehmus onayı 2026-12-11):** kaynak listesi alt bilgide YOK. Alt bilgide yalnızca sezon/hafta, puan lideri,
+  sıradaki maç, son veri güncellemesi, kulüplere hızlı bağlantı ızgarası ve küçük "Kaynaklar ve gizlilik" bağlantısı.
+  Bütün kaynaklar, lisans/atıflar ve ziyaretçi IP bildirimi `/hakkinda` sayfasında (`page-hakkinda.php`, metin temada).
+  Haritanın kendi (i) atfı harita üzerinde kalır.
 - Performans: ilk ekran sunucuda HTML; harita yüksekliği önceden ayrılır (CLS 0); GeoJSON ertelenerek yüklenir; fontlar preload.
 
 ## G. Çalışma şekli
