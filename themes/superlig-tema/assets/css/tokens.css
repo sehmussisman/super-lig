@@ -99,6 +99,15 @@
 	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 	--dur-3: 600ms;               /* Sahne girişleri */
 	--ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+	--stagger: 40ms;              /* Ardışık girişlerde öğe başına gecikme */
+	--dur-count: 1200ms;          /* Sayaçlar */
+	--dur-chain-max: 900ms;       /* Bir giriş zincirinin en uzun toplamı */
+	--scrub-smooth: 0.6;          /* GSAP scrub yumuşatması (saniye, birimsiz) */
+
+	/* --- Kulüp sergisi: hareket katsayıları --- */
+	--motion-arc-x: min(34vw, 420px); /* Komşu armalar arası yatay uzaklık */
+	--motion-arc-tilt: 22deg;         /* Yay üzerindeki dönüş açısı */
+	--bar-w: 120px;                   /* İlerleme çubuğu genişliği */
 
 	/* --- Düzen --- */
 	--container: 1280px;
@@ -114,5 +123,9 @@
 		--dur-1: 0ms;
 		--dur-2: 0ms;
 		--dur-3: 0ms;
+		--stagger: 0ms;
+		--dur-count: 0ms;
+		--dur-chain-max: 0ms;
+		--scrub-smooth: 0;
 	}
 }

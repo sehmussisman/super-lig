@@ -27,8 +27,8 @@
 	opacity: 0;
 	transform: translateY(var(--space-5));
 	transition:
-		opacity var(--dur-3) var(--ease-cine) calc(var(--i, 0) * 60ms),
-		transform var(--dur-3) var(--ease-cine) calc(var(--i, 0) * 60ms);
+		opacity var(--dur-3) var(--ease-cine) calc(var(--i, 0) * var(--stagger)),
+		transform var(--dur-3) var(--ease-cine) calc(var(--i, 0) * var(--stagger));
 }
 
 .js .belir.is-gorunur {
@@ -1578,9 +1578,9 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	box-shadow: 0 0 0 4px var(--club-2), 0 0 0 5px var(--color-white);
 	transform:
 		translate(-50%, -50%)
-		translateX(calc(var(--d, 0) * min(34vw, 420px)))
+		translateX(calc(var(--d, 0) * var(--motion-arc-x)))
 		translateY(calc(var(--ad, 0) * var(--ad, 0) * 5vh))
-		rotate(calc(var(--d, 0) * 22deg))
+		rotate(calc(var(--d, 0) * var(--motion-arc-tilt)))
 		scale(calc(1 - min(var(--ad, 0), 2) * 0.32));
 	/* Geçilen kulüp hızla kaybolur; sıradakiler sağda yay üzerinde bekler. */
 	opacity: clamp(0, min(calc(2.6 - var(--ad, 0)), calc(1 + var(--d, 0) * 1.6)), 1);
@@ -1613,7 +1613,7 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	font-size: var(--fs-3);
 	font-weight: 700;
 }
-.sergi__cubuk { display: block; width: 120px; height: 3px; background: color-mix(in srgb, currentColor 25%, transparent); border-radius: var(--radius-full); overflow: hidden; }
+.sergi__cubuk { display: block; width: var(--bar-w); height: 3px; background: color-mix(in srgb, currentColor 25%, transparent); border-radius: var(--radius-full); overflow: hidden; }
 .sergi__cubuk > span { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
 
 @media (max-width: 767px) {

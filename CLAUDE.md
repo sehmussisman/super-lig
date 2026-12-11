@@ -127,7 +127,24 @@ super-lig/                      (depo: C:\Users\USER\OneDrive\Belgeler\GitHub\su
 - Boşluk ölçeği 4'ün katları (4-8-12-16-24-32-48-64). Tip ölçeği 1.250.
   **Öneri (Faz 1'de kesinleşir):** 13 / 16 / 20 / 25 / 31 / 39 / 49 / 61 px (PDF'teki 14 ölçek dışıydı).
   Köşe: 4 / 8 / 12 / 16 px + tam yuvarlak (PDF'teki 14 px yerine kartlarda 12 veya 16).
-- Gölge yerine 1 px kenarlık + iç ışıltı. Hareket 150–250 ms ease-out; `prefers-reduced-motion` açıksa kapalı.
+- Gölge yerine 1 px kenarlık + iç ışıltı.
+- **Hareket.** Etkileşim geri bildirimi (hover, odak, düğme, sekme, panel) `--dur-1` / `--dur-2` (150–250 ms) ve `--ease-out`;
+  `prefers-reduced-motion` açıksa kapalı. İstisnalar (Şehmus onayı 2026-12-11):
+  1. Kaydırmaya bağlı (scrub) animasyonlarda süre yoktur; ilerleme kaydırma konumundan gelir, easing `none`.
+     GSAP yumuşatması `--scrub-smooth` (en çok 0.6 s).
+  2. Bölüm/sahne girişleri `--dur-3` (600 ms) + `--ease-cine`; ardışık öğelerde gecikme `--stagger` (40 ms);
+     bir giriş zincirinin toplamı `--dur-chain-max` (900 ms) değerini geçmez.
+  3. Sayaçlar `--dur-count` (1200 ms). Sayfa geçişleri (View Transitions) `--dur-3`.
+  4. İçerik ilk boyamada DOM'da ve okunur; animasyon yalnızca süsler. Hiçbir animasyon kullanıcıyı 600 ms'den fazla bekletmez.
+  5. Yalnızca `transform` ve `opacity` animasyonu (clip-path, width, top vb. animasyonu YOK). Tek istisna: sergide zeminin
+     `--dur-3` süreli düz renk geçişi.
+  6. Kaydırma dinleyicisi yalnızca ScrollTrigger; `pin` ve `normalizeScroll` KULLANILMAZ (sabitleme CSS sticky).
+     `gsap.matchMedia()` ile masaüstü / mobil (<768 px: hafif) / azaltılmış hareket ayrılır. Azaltılmış harekette scrub,
+     sabitleme ve girişler kapalı; içerik son durumunda.
+  7. GSAP easing'leri `tokens.css`'teki `cubic-bezier` değerlerinden CustomEase ile üretilir; JS'e süre/easing yazılmaz.
+  8. **Harita önceliklidir:** GSAP/ScrollTrigger `.sahne` ve içindeki hiçbir öğeyi, `[data-harita]`, `[data-stadyum-3d]`
+     ve ebeveynlerini hedeflemez; bunlara transform, will-change, filter eklenmez. `map.resize()` çağrılmaz.
+     Harita davranışı değişirse animasyon geri alınır. Ana sayfada hareket sergiden itibaren başlar.
 - Mobil öncelikli. Kırılım noktaları 480 / 768 / 1024 / 1280 px.
 - Yasaklar: mor gradyan, rastgele emoji, jenerik stok görsel, **kulüp renkleri arasında gradyan**.
 
