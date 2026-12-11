@@ -265,8 +265,32 @@ Eşleştirme önce kulübün Wikidata oyuncu listesi, sonra ad araması (futbolc
 `assets/js/sergi.js`): sabitlenen sahne, armalar yay üzerinde döner, zemin aktif kulübün DÜZ rengine geçer (gradyan yok),
 arkada dev içi boş kulüp adı. Kulüp sayfasında CSS `animation-timeline` (desteklemeyen tarayıcıda hareketsiz).
 Hareket azaltılmışsa veya JS yoksa yatay kaydırılan düz kart listesi.
+**GSAP hareket katmanı (2026-12-11):** GSAP 3.15 yerelde (`assets/vendor/gsap/`), çekirdek `hareket.js`
+(matchMedia: masaüstü / mobil / azaltılmış, CustomEase token'lardan, harita kapsayıcıları yasak liste). Sahneler:
+sayaçlar, bölüm başlıklarında kesim girişi, puan durumu girişi (`hareket-ana.js`: sıralı satırlar, bölge şeritleri,
+lider çizgisi), Sergi 2.0 (`sergi.js`: ScrollTrigger scrub + yalnızca sticky aktifken snap, harf harf kulüp adı;
+`SNAP` tek satırla kapatılır), kulüp sayfasında yapışkan kimlik (sekme çubuğundaki ayrı kopya; hero yalnızca okunur)
+ve tarihçe yılları (`hareket-kulup.js`).
+**Harita düzeltmeleri (2026-12-11):** il paneli açılmıyordu (`openProvince` değişken gölgelemesi); Uydu↔Harita
+geçişinde arazi önce kapatılıyor, düğme yüklenirken pasif (`shaderPreludeCode` hatası); View Transitions sözleri
+`pageswap`/`pagereveal`'da yakalanıyor; harita erişilebilirliği (atıf alt çizgisi, kulüp adıyla başlayan etiketler,
+kayan şeritte 44×44 durdur/oynat düğmesi).
+**Audit düzeltmeleri (2026-12-11):** sergi ve teknik direktör etiketlerinde kontrast (opacity kaldırıldı), gereksiz
+ScrollTrigger.refresh ayıklandı, font-weight 800→700, logo aria-label, Leaflet CSS silindi, sekme çubuğu CLS'si ve
+latin-ext font preload, sergi sahnesi `overflow: clip` (klavye odağı), Flip kaldırıldı, puan tablosu hizası,
+seçim/kaydırma çubuğu renkleri. Erişilebilirlik Lighthouse 100 (yerel ölçüm).
 Kalanlar: API-Football adaptörü (isteğe bağlı), `/transferler`, Avrupa başarıları satır ekleyici,
 Chart.js grafiği, Faz 6.5 sayfaları, Faz 7 araçları, Faz 8. Bazı CSS ölçüleri (grid minmax, sabit px) henüz token değil.
+- **Mobil iki parmak testi (H7):** yayına çıkınca gerçek telefonla yapılacak (geliştirme ortamında denenemedi).
+- **Lighthouse:** yerel ölçümler çok dalgalı (gzip/HTTP2 yok); Performance ölçümü Faz 8'de yayındaki sunucuda yapılacak.
+Audit'ten ertelenenler (2026-12-11):
+- **P2-7 WebP armalar (eklenti tarafı):** 256 px PNG armalar 28–64 px alanlarda gösteriliyor (Lighthouse ~550–720 KB kazanç).
+  `superlig-core` armayı indirirken 64 ve 128 px WebP kopyalarını da üretsin, tema `srcset` ile seçsin.
+- **P3-10 token olmayan ölçüler:** ~118 sabit px/rem değer (grid `minmax`, sabit genişlikler) tokens.css'e taşınacak.
+- **View Transitions konsol mesajı:** `InvalidStateError: Transition was aborted … opt-in disabled` yalnızca
+  otomasyon aracının / adres çubuğunun başlattığı gezinmede görülen zararsız tarayıcı mesajı; sayfa normal açılır.
+  `pageswap`/`pagereveal` koruyucusu (functions.php) bu durumu kapsamıyor; genel hata yakalayıcı eklenmeyecek.
+- **Ana sayfa CLS (~0.03–0.07):** MapLibre'nin sağ alt kontrol kutusundan; harita kapsamında, dokunulmadı.
 
 ## Fazlar
 

@@ -9,6 +9,13 @@
 html {
 	-webkit-text-size-adjust: 100%;
 	scroll-padding-top: var(--space-8);
+	scrollbar-color: var(--color-line) var(--color-bg); /* Kaydırma çubuğu gece paletinde. */
+}
+
+/* Metin seçimi palette (altın zemin + koyu metin 10.39:1). Harita sahnesi kapsam dışı. */
+:where(body :not(.sahne, .sahne *))::selection {
+	background: var(--color-gold);
+	color: var(--color-ink);
 }
 
 body {

@@ -793,6 +793,7 @@
 	margin: 0;
 	padding-left: var(--space-4);
 	font-size: var(--fs-6);
+	text-wrap: balance; /* Çok satırlı başlıkta tek kelime alta düşmesin. */
 }
 .bolum__bas h2::before {
 	content: "";
@@ -864,7 +865,7 @@
 .puan__satir:hover { background: var(--color-surface-2); }
 .puan__sira { position: relative; width: var(--space-7); }
 .puan__bolge { position: absolute; left: 0; top: var(--space-1); bottom: var(--space-1); width: 3px; background: var(--bolge, transparent); }
-.puan__kulup { display: inline-flex; align-items: center; gap: var(--space-3); max-width: 100%; color: var(--color-text); text-decoration: none; }
+.puan__kulup { display: inline-flex; align-items: center; vertical-align: middle; gap: var(--space-3); max-width: 100%; color: var(--color-text); text-decoration: none; }
 .puan__kulup:hover .truncate { text-decoration: underline; }
 .puan__puan { font-family: var(--font-display); font-size: var(--fs-3); font-weight: 700; }
 .puan tbody tr:first-child .puan__puan { color: var(--color-gold); }
@@ -1508,7 +1509,7 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	margin: 0 var(--space-4) var(--space-5);
 	font-family: var(--font-display);
 	font-size: var(--fs-7);
-	font-weight: 800;
+	font-weight: 700;
 	line-height: 0.95;
 	text-transform: uppercase;
 	letter-spacing: -0.01em;
@@ -1548,9 +1549,9 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	box-shadow: 0 0 0 3px var(--club-2);
 }
 .sergi__arma img { width: 76%; height: 76%; object-fit: contain; }
-.sergi__monogram { color: var(--color-ink); font-family: var(--font-display); font-size: var(--fs-6); font-weight: 800; }
+.sergi__monogram { color: var(--color-ink); font-family: var(--font-display); font-size: var(--fs-6); font-weight: 700; }
 .sergi__ust { margin: 0; font-size: var(--fs-1); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-caps); display: flex; gap: var(--space-2); }
-.sergi__ad { margin: var(--space-1) 0 var(--space-3); color: inherit; font-family: var(--font-display); font-size: var(--fs-6); font-weight: 800; line-height: 0.95; text-transform: uppercase; }
+.sergi__ad { margin: var(--space-1) 0 var(--space-3); color: inherit; font-family: var(--font-display); font-size: var(--fs-6); font-weight: 700; line-height: 0.95; text-transform: uppercase; }
 .sergi__olgular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-4); }
 .sergi__olgular dt { font-size: var(--fs-1); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 .sergi__olgular dd { margin: 0; font-weight: 600; }
@@ -1579,6 +1580,7 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	height: 100vh;
 	height: 100dvh;
 	overflow: hidden;
+	overflow: clip; /* hidden kodla kaydırılabilir: klavye odağı sahneyi içeriden kaydırıp kaymış bırakıyordu. */
 	background: var(--club-1);
 	color: var(--club-text);
 	transition: background-color var(--dur-3) var(--ease-out), color var(--dur-3) var(--ease-out);
@@ -1616,7 +1618,7 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	margin: 0;
 	font-family: var(--font-display);
 	font-size: calc(var(--fs-8) * 3);
-	font-weight: 800;
+	font-weight: 700;
 	line-height: 0.8;
 	text-transform: uppercase;
 	white-space: nowrap;
@@ -1711,7 +1713,7 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	margin: 0;
 	font-family: var(--font-display);
 	font-size: calc(var(--fs-8) * 3);
-	font-weight: 800;
+	font-weight: 700;
 	line-height: 0.8;
 	text-transform: uppercase;
 	white-space: nowrap;

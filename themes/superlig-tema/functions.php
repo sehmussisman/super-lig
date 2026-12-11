@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.9.1' );
+define( 'SUPERLIG_THEME_VERSION', '0.9.3' );
 
 /**
  * Tema özelliklerini açar.
@@ -103,7 +103,7 @@ function superlig_theme_assets(): void {
 	}
 
 	// Kaydırmaya bağlı hareket (GSAP, yerel kopya): yalnızca ana sayfa ve kulüp sayfası.
-	// Eklentiler (SplitText, Flip) yalnızca kullanan sahne eklendiğinde yüklenir.
+	// Eklentiler (SplitText) yalnızca kullanan sahne eklendiğinde yüklenir.
 	if ( is_front_page() || is_singular( 'takim' ) ) {
 		$gsap = trim( (string) @file_get_contents( get_template_directory() . '/assets/vendor/gsap/VERSION' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		wp_enqueue_script( 'gsap', $uri . 'vendor/gsap/gsap.min.js', array(), $gsap, $defer );
@@ -116,21 +116,21 @@ function superlig_theme_assets(): void {
 			wp_enqueue_script( 'gsap-splittext', $uri . 'vendor/gsap/SplitText.min.js', array( 'gsap' ), $gsap, $defer );
 			wp_enqueue_script( 'superlig-sergi', $uri . 'js/sergi.js', array( 'superlig-hareket', 'gsap-splittext' ), $ver, $defer );
 		} else {
-			// Kulüp sayfası: yapışkan kimlik (Flip) + tarihçe girişi. Sekmelerden sonra çalışır.
-			wp_enqueue_script( 'gsap-flip', $uri . 'vendor/gsap/Flip.min.js', array( 'gsap' ), $gsap, $defer );
-			wp_enqueue_script( 'superlig-hareket-kulup', $uri . 'js/hareket-kulup.js', array( 'superlig-hareket', 'gsap-flip', 'superlig-sekmeler' ), $ver, $defer );
+			// Kulüp sayfası: yapışkan kimlik + tarihçe girişi. Sekmelerden sonra çalışır.
+			wp_enqueue_script( 'superlig-hareket-kulup', $uri . 'js/hareket-kulup.js', array( 'superlig-hareket', 'superlig-sekmeler' ), $ver, $defer );
 		}
 	}
 }
 add_action( 'wp_enqueue_scripts', 'superlig_theme_assets' );
 
 /**
- * İlk ekranda kullanılan iki fontu önceden yükle (metin daha erken görünür).
+ * İlk ekranda kullanılan fontları (latin + Türkçe harfler için latin-ext) önceden yükle.
  *
  * @return void
  */
 function superlig_theme_preload_fonts(): void {
-	$fonts = array( 'inter-latin-400-normal.woff2', 'barlow-condensed-latin-700-normal.woff2' );
+	// latin-ext: Türkçe harfler (İ, Ş, Ğ, ı) bu dosyalarda; geç gelirse başlıklar yeniden dizilir (CLS).
+	$fonts = array( 'inter-latin-400-normal.woff2', 'inter-latin-ext-400-normal.woff2', 'barlow-condensed-latin-700-normal.woff2', 'barlow-condensed-latin-ext-700-normal.woff2' );
 	foreach ( $fonts as $font ) {
 		printf(
 			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",

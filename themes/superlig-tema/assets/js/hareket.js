@@ -96,14 +96,24 @@
 
 	/* ---------- Yaşam döngüsü ---------- */
 
-	// Fontlar gelince ölçüler değişir: bir kez yeniden hesapla. (Harita boyutu değişmez; map.resize() gerekmez.)
-	if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+	// ScrollTrigger window "load" anında ve boyut değişiminde kendisi yeniden hesaplar. Aşağıdakiler yalnızca
+	// load'dan SONRA olan ölçü değişimleri içindir; load'dan önce gelenler zaten o hesaba girer (çift hesap yok).
+	const loaded = () => document.readyState === 'complete';
+	// Fontlar load'dan sonra gelirse ölçüler değişir. (Harita boyutu değişmez; map.resize() gerekmez.)
+	if (document.fonts && document.fonts.ready) {
+		document.fonts.ready.then(() => {
+			if (loaded()) ScrollTrigger.refresh();
+		});
+	}
 	// Geri tuşuyla önbellekten (bfcache) dönülünce konumları tazele.
 	window.addEventListener('pageshow', (e) => {
 		if (e.persisted) ScrollTrigger.refresh();
 	});
 	// Kulüp sayfasında sekme değişince panel yüksekliği değişir (sekmeler.js olayı).
-	document.addEventListener('superlig:sekme', () => ScrollTrigger.refresh());
+	// Açılıştaki ilk seçim load'dan önce olur: onu load'daki hesap karşılar.
+	document.addEventListener('superlig:sekme', () => {
+		if (loaded()) ScrollTrigger.refresh();
+	});
 
 	/* ---------- Sayaçlar ---------- */
 

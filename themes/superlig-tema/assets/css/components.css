@@ -220,10 +220,6 @@
 }
 
 /* Leaflet zemininin beyaz olmaması için. */
-.harita .leaflet-container {
-	background: var(--color-bg);
-	font-family: var(--font-body);
-}
 
 /* İller: renkler CSS'ten (SVG özniteliği değişken okuyamaz). */
 .il {
@@ -291,20 +287,6 @@
 
 .harita--yakin .isaret__harf { display: block; }
 
-.leaflet-marker-icon:hover .isaret__nokta,
-.leaflet-marker-icon:focus-visible .isaret__nokta {
-	transform: scale(1.15);
-}
-
-.leaflet-marker-icon:focus-visible {
-	box-shadow: none;
-	outline: none;
-}
-
-.leaflet-marker-icon:focus-visible .isaret__nokta {
-	box-shadow: 0 0 0 3px var(--c2), 0 0 0 5px var(--color-bg), 0 0 0 7px var(--color-gold);
-}
-
 /* Lider: yumuşak nabız (hareket azaltma açıksa kapalı). */
 .isaret--lider::after {
 	content: "";
@@ -342,34 +324,7 @@
 	width: max-content;
 }
 
-.leaflet-marker-icon:focus-visible .grup-rozet {
-	outline: 3px solid var(--color-white);
-	outline-offset: 2px;
-}
-
 /* Leaflet ipucu ve kontrolleri temaya uydur. */
-.harita .leaflet-tooltip {
-	padding: var(--space-2) var(--space-3);
-	background: var(--color-surface);
-	color: var(--color-text);
-	border: var(--border-1);
-	border-radius: var(--radius-2);
-	box-shadow: none;
-	font-size: var(--fs-1);
-}
-
-.harita .leaflet-tooltip-top::before { border-top-color: var(--color-line); }
-
-.harita .leaflet-control-zoom a {
-	width: var(--tap);
-	height: var(--tap);
-	line-height: var(--tap);
-	background: var(--color-surface);
-	color: var(--color-text);
-	border-color: var(--color-line);
-}
-
-.harita .leaflet-bar { border: var(--border-1); }
 
 .ipucu-il strong {
 	display: block;
@@ -806,6 +761,8 @@
 .sekme-cubugu__ic > .sekmeler { flex: 1 1 auto; min-width: 0; }
 .sekme-kimlik { display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); pointer-events: none; }
 .sekme-kimlik[hidden] { display: none; }
+/* JS varken yeri baştan ayrılır (görünmez): hareket-kulup.js alanı açınca sekmeler kaymasın (CLS). */
+.js .sekme-kimlik[hidden] { display: flex; visibility: hidden; }
 .sekme-kimlik__ad {
 	color: var(--color-text);
 	font-family: var(--font-display);

@@ -2,7 +2,7 @@
  * Kulüp sayfası hareketleri (hareket.js çekirdeğini kullanır).
  *
  * 1) Yapışkan kimlik: hero'daki arma sekme çubuğunun altına girince, sekme çubuğundaki AYRI kopya
- *    (arma + kısa ad) belirir. Masaüstünde kopya, hero armasının son konumundan kendi yerine uçar (Flip.fit).
+ *    (arma + kısa ad) belirir. Masaüstünde kopya, hero armasının son konumundan kendi yerine uçar.
  *    Hero'daki asıl armanın YALNIZCA konumu okunur; .kulup-hero ve içine hiçbir stil, class veya transform yazılmaz.
  *    Kimlik dekoratiftir (aria-hidden, pointer-events: none): 3D stadyumun etkileşimini engellemez.
  * 2) Tarihçe: sekme ilk açıldığında şampiyonluk yılları sırayla belirir (sabitleme yok).
@@ -15,8 +15,6 @@
 	const H = window.SuperligHareket;
 	if (!H) return;
 	const { gsap, ScrollTrigger } = H;
-	const Flip = window.Flip;
-	if (Flip) gsap.registerPlugin(Flip);
 
 	// Sayfa tamamen yüklenene kadar (ilk ölçümler, #hash ile açılış) kimlik uçmadan, doğrudan gösterilir.
 	let ready = false;
@@ -50,9 +48,17 @@
 					gsap.set(parts, { autoAlpha: 1 });
 					return;
 				}
-				if (fly && ready && durum.masaustu && Flip && mark) {
-					// Kopya, hero armasının ekrandaki son konumuna, boyutuna ve açısına oturtulur, sonra yerine uçar.
-					const from = Flip.fit(mark, heroBadge, { scale: true, getVars: true });
+				if (fly && ready && durum.masaustu && mark) {
+					// Kopya, hero armasının ekrandaki son konumuna ve boyutuna oturtulur, sonra yerine uçar.
+					// Hero arması yalnızca getBoundingClientRect ile okunur (Flip.fit ona satır içi stil yazıyordu).
+					const a = heroBadge.getBoundingClientRect();
+					const b = mark.getBoundingClientRect();
+					const from = {
+						x: a.left + a.width / 2 - (b.left + b.width / 2),
+						y: a.top + a.height / 2 - (b.top + b.height / 2),
+						scaleX: b.width ? a.width / b.width : 1,
+						scaleY: b.height ? a.height / b.height : 1,
+					};
 					gsap.fromTo(
 						mark,
 						{ ...from, autoAlpha: 1 },

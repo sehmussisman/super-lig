@@ -24,7 +24,7 @@ $superlig_archive_url = get_post_type_archive_link( 'takim' );
 
 <header class="site-header">
 	<div class="container site-header__inner">
-		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'Süper Lig Atlası — ana sayfa', 'superlig' ); ?>">
+		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'SL Süper Lig Atlası — ana sayfa', 'superlig' ); ?>">
 			<span class="brand__mark" aria-hidden="true">SL</span>
 			<span class="brand__name"><?php esc_html_e( 'Süper Lig Atlası', 'superlig' ); ?></span>
 		</a>
