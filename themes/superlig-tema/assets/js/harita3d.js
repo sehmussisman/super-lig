@@ -547,10 +547,10 @@
 				const li = el('li');
 				const b = el('button', 'liste-kulup');
 				b.type = 'button';
-				const badge = badge(c, 'rozet--mini');
+				const rozet = badge(c, 'rozet--mini');
 				const txt = el('span', 'liste-kulup__ad', c.ad);
 				const pts = el('span', 'liste-kulup__puan num', c.sira ? `${c.sira}. · ${c.puan} P` : '');
-				b.append(badge, txt, pts);
+				b.append(rozet, txt, pts);
 				b.addEventListener('click', () => selectClub(c, true));
 				li.append(b);
 				ul.append(li);
