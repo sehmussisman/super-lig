@@ -341,9 +341,9 @@ while ( have_posts() ) :
 							</div>
 						<?php endforeach; ?>
 					</div>
-					<?php if ( '' !== $superlig_tr['kaynak'] ) : ?>
-						<?php superlig_theme_cite( array( 'url' => $superlig_tr['kaynak'], 'tarih' => '' ), __( 'Transferler', 'superlig' ) ); ?>
-					<?php endif; ?>
+					<?php foreach ( $superlig_tr['kaynaklar'] as $superlig_src ) : ?>
+						<?php superlig_theme_cite( array( 'url' => $superlig_src, 'tarih' => '' ), __( 'Transferler', 'superlig' ) ); ?>
+					<?php endforeach; ?>
 				</section>
 
 				<!-- Fikstür & Form -->

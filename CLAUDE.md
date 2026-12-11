@@ -259,7 +259,9 @@ Tema: 3D sahne ana sayfası (puan bandı, kayan sonuçlar, kulüp çekmecesi, si
 (3D stadyum, puan grafiği SVG, kadro + sıralanabilir tablo, fikstür), View Transitions.
 **Wikipedia içe aktarma** (`Superlig_Wiki`, `wp superlig wiki`, haftalık cron, panelde düğme): teknik direktör + başkan
 (en bilgi kutusu), tarihçe (tr giriş, CC BY-SA atıflı), Süper Lig / Türkiye Kupası / Süper Kupa sayı ve yılları (en tabloları),
-sezon transferleri + TFF harcama limitleri (tr "{sezon} Süper Lig transferleri"). Her değer kaynak adresi + tarihle saklanır.
+sezon transferleri + TFF harcama limitleri (tr "{sezon} Süper Lig transferleri"); ikinci transfer kaynağı en
+"List of Turkish football transfers summer {yıl}" (+ winter): yalnızca sezon içinde (1 Haz–31 May) tarihli ve Türkçe
+sayfada olmayan satırlar eklenir (sayfa 2026-12-12 itibarıyla büyük ölçüde geçen sezondan kopya). Elle transfer girişi yok (Şehmus). Her değer kaynak adresi + tarihle saklanır.
 **Armalar açık** (Şehmus onayı): Wikipedia bilgi kutusundaki dosya bir kez indirilip `uploads/superlig/logos/{post_id}.png`.
 (ESPN logo sunucusu bu ağdan TLS hatası verdiği için kullanılmadı.) Piyasa değeri için ücretsiz/yasal kaynak yok: değer kopyalanmaz; oyuncu penceresinde Wikidata P2446 kimliğiyle
 Transfermarkt'ın kendi sayfasına bağlantı verilir. **Oyuncu profilleri** (`Superlig_Players`, `sl_player_profiles`, şema 5,

@@ -61,6 +61,7 @@ class Superlig_Wiki {
 			'tarihce'     => 'history',
 			'kupalar'     => 'honours',
 			'transferler' => 'transfers',
+			'transferler_en' => 'transfers_en',
 		);
 		foreach ( $steps as $label => $method ) {
 			try {
@@ -753,6 +754,237 @@ class Superlig_Wiki {
 			}
 		}
 		return $n . ' transfer, ' . $limits . ' harcama limiti';
+	}
+
+	/**
+	 * Adım 6: İkinci transfer kaynağı — İngilizce Wikipedia "List of Turkish football transfers summer {yıl}"
+	 * (ve varsa "winter {sezon}"). Yalnızca Türkçe sayfada OLMAYAN transferler eklenir
+	 * (aynı oyuncu + aynı Süper Lig kulübü Türkçe kaynakta varsa atlanır). Elle girilen satırlara dokunulmaz.
+	 *
+	 * @return string
+	 * @throws Superlig_Provider_Exception Sayfa yoksa veya tablo okunamazsa (eski satırlar korunur).
+	 */
+	private static function transfers_en(): string {
+		global $wpdb;
+		$season = superlig_active_season();
+		$year   = (int) substr( $season, 0, 4 );
+		$titles = array(
+			'List of Turkish football transfers summer ' . $year,
+			'List of Turkish football transfers winter ' . $year . '–' . substr( (string) ( $year + 1 ), -2 ),
+		);
+		$pages  = self::wikitext( 'en.wikipedia.org', $titles );
+
+		// Bizim kulüpler: kanonik enwiki başlığı → [post_id, api]; ayrıca ad anahtarı yedeği.
+		$clubs = array_filter( self::clubs(), static fn( $c ) => '' !== $c['en'] );
+		$canon = self::canonical( 'en.wikipedia.org', array_column( $clubs, 'en' ) );
+		$ours  = array();
+		$alias = array();
+		$names = array();
+		foreach ( $clubs as $post_id => $c ) {
+			$ours[ $canon[ $c['en'] ] ?? $c['en'] ] = array( $post_id, $c['api'] );
+			$names[ $c['api'] ]                     = get_the_title( $post_id );
+			foreach ( array( get_the_title( $post_id ), $c['en'] ) as $nm ) {
+				if ( '' !== self::club_key( $nm ) ) {
+					$alias[ self::club_key( $nm ) ] = array( $post_id, $c['api'] );
+				}
+			}
+		}
+
+		$rows    = array();
+		$links   = array();
+		$srcs    = array();
+		$outside = 0;
+		$parsed  = 0;
+		$from    = strtotime( $year . '-06-01 00:00 UTC' );
+		$until   = strtotime( ( $year + 1 ) . '-05-31 23:59 UTC' );
+		foreach ( $titles as $title ) {
+			$text = $pages[ $title ]['text'] ?? '';
+			if ( '' === $text ) {
+				continue;
+			}
+			$src = 'https://en.wikipedia.org/wiki/' . rawurlencode( str_replace( ' ', '_', $pages[ $title ]['title'] ) );
+			$text = preg_replace( '/<!--.*?-->/s', '', $text );
+			preg_match_all( '/\{\|.*?\n\|\}/s', $text, $tables );
+			foreach ( $tables[0] as $tbl ) {
+				if ( ! preg_match( '/Moving from/i', $tbl ) ) {
+					continue;
+				}
+				$carry_date = '';
+				$carry_left = 0;
+				foreach ( preg_split( '/\n\|-[^\n]*/', $tbl ) as $chunk ) {
+					$cells = array();
+					$raw   = array();
+					foreach ( explode( "\n", $chunk ) as $line ) {
+						if ( str_starts_with( $line, '!' ) || str_starts_with( $line, '{|' ) ) {
+							continue 2;
+						}
+						if ( str_starts_with( $line, '|' ) ) {
+							foreach ( explode( '||', substr( $line, 1 ) ) as $part ) {
+								$raw[]   = $part;
+								$cells[] = self::strip_attr( $part );
+							}
+						} elseif ( $cells ) {
+							$cells[ count( $cells ) - 1 ] .= "\n" . $line;
+						}
+					}
+					// Tarih hücresi "rowspan=N" ile birden çok satırı kapsar: alttaki satırlarda 4 hücre olur, tarih devralınır.
+					if ( 5 <= count( $cells ) ) {
+						$carry_left = preg_match( '/rowspan\s*=\s*"?(\d+)/i', $raw[0], $rs ) ? (int) $rs[1] - 1 : 0;
+						$carry_date = $cells[0];
+					} elseif ( 4 === count( $cells ) ) {
+						array_unshift( $cells, $carry_left > 0 ? $carry_date : '' );
+						$carry_left = max( 0, $carry_left - 1 );
+					}
+					if ( count( $cells ) < 5 ) {
+						continue;
+					}
+					$player = self::clean( $cells[1] );
+					if ( '' === $player ) {
+						continue;
+					}
+					++$parsed;
+					$date = self::clean( $cells[0] );
+					$ts   = '' !== $date ? strtotime( $date . ' 12:00 UTC' ) : false;
+					// Sayfada geçmiş sezondan kalan satırlar var: yalnızca bu sezonun içinde tarihli satırlar (1 Haziran – 31 Mayıs).
+					if ( ! $ts || $ts < $from || $ts > $until ) {
+						++$outside;
+						continue;
+					}
+					$rows[] = array(
+						'player' => $player,
+						'nat'    => preg_match( '/\{\{(?:flagicon|flagg\|[a-z]+)\|([A-Z]{3})/', $cells[1], $nm ) ? $nm[1] : '',
+						'date'   => gmdate( 'Y-m-d', $ts ),
+						'from'   => self::first_link( $cells[2] ),
+						'fname'  => self::clean( $cells[2] ),
+						'to'     => self::first_link( $cells[3] ),
+						'tname'  => self::clean( $cells[3] ),
+						'fee'    => self::clean( $cells[4] ),
+						'src'    => $src,
+					);
+					$links[] = self::first_link( $cells[2] );
+					$links[] = self::first_link( $cells[3] );
+				}
+			}
+			$srcs[] = $src;
+		}
+		if ( ! $srcs ) {
+			throw new Superlig_Provider_Exception( 'wiki', 200, 'ingilizce transfer sayfası yok' );
+		}
+		// Makullük: tablo okunabildi mi (filtreden ÖNCE). Filtre sonrası az satır kalması hata değildir.
+		if ( $parsed < 50 ) {
+			throw new Superlig_Provider_Exception( 'wiki', 200, 'ingilizce transfer tablosu okunamadı' );
+		}
+		$lc   = self::canonical( 'en.wikipedia.org', array_values( array_filter( array_unique( $links ) ) ) );
+		$club = static function ( string $link, string $text ) use ( $ours, $lc, $alias ): string {
+			if ( '' !== $link ) {
+				return ( $ours[ $lc[ $link ] ?? $link ] ?? array( 0, '' ) )[1];
+			}
+			return ( $alias[ self::club_key( $text ) ] ?? array( 0, '' ) )[1];
+		};
+
+		// Türkçe kaynakta olanlar: normalize oyuncu adı + bizim kulüp.
+		$table = $wpdb->prefix . 'sl_transfers';
+		$have  = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT player_name, team_in, team_out FROM {$table} WHERE season = %s AND provider <> 'wikipedia_en'", $season ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			foreach ( array( $r['team_in'], $r['team_out'] ) as $api ) {
+				if ( '' !== (string) $api ) {
+					$have[ self::person_key( $r['player_name'] ) . '|' . $api ] = true;
+				}
+			}
+		}
+
+		$now  = current_time( 'mysql', true );
+		$n    = 0;
+		$skip = 0;
+		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( "DELETE FROM {$table} WHERE provider = 'wikipedia_en' AND is_manual = 0" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( $rows as $r ) {
+			$in  = $club( $r['to'], $r['tname'] );
+			$out = $club( $r['from'], $r['fname'] );
+			if ( '' === $in && '' === $out ) {
+				continue; // Süper Lig kulübü yok (eşleşmeyen satır).
+			}
+			$pk = self::person_key( $r['player'] );
+			if ( ( '' !== $in && isset( $have[ $pk . '|' . $in ] ) ) || ( '' !== $out && isset( $have[ $pk . '|' . $out ] ) ) ) {
+				++$skip;
+				continue;
+			}
+			$in_name        = '' !== $in ? ( $names[ $in ] ?? '' ) : $r['tname'];
+			$out_name       = '' !== $out ? ( $names[ $out ] ?? '' ) : $r['fname'];
+			[ $type, $fee ] = self::fee_en( $r['fee'] );
+			// Tarih yoksa gerçek NULL (prepare null'ı boş metne çevirirdi). Değer gmdate('Y-m-d') çıktısı, yine de hazırlanır.
+			$date_sql = null === $r['date'] ? 'NULL' : $wpdb->prepare( '%s', $r['date'] );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->query(
+				$wpdb->prepare(
+					"INSERT INTO {$table} (provider, transfer_key, player_id, player_name, player_nat, transfer_date, team_in, team_out, team_in_name, team_out_name, type, fee, fee_currency, fee_text, fee_source, season, is_manual, updated_at)
+					VALUES ('wikipedia_en', %s, '', %s, %s, " . $date_sql . ", %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 0, %s)
+					ON DUPLICATE KEY UPDATE updated_at = VALUES(updated_at)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					sha1( 'en|' . $r['player'] . '|' . $in_name . '|' . $out_name ),
+					mb_substr( $r['player'], 0, 191 ),
+					$r['nat'],
+					$in,
+					$out,
+					mb_substr( $in_name, 0, 191 ),
+					mb_substr( $out_name, 0, 191 ),
+					$type,
+					$fee,
+					null === $fee ? '' : 'EUR',
+					mb_substr( $r['fee'], 0, 64 ),
+					mb_substr( $r['src'], 0, 191 ),
+					$season,
+					$now
+				)
+			);
+			$have[ $pk . '|' . ( '' !== $in ? $in : $out ) ] = true;
+			++$n;
+		}
+		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return $n . ' ek transfer (' . $skip . ' tanesi Türkçe kaynakta zaten vardı, ' . $outside . ' satır tarihsiz veya sezon dışı)';
+	}
+
+	/**
+	 * Oyuncu adı → karşılaştırma anahtarı (aksan, büyük/küçük harf ve noktalama farkı yok).
+	 *
+	 * @param string $name Ad.
+	 * @return string
+	 */
+	private static function person_key( string $name ): string {
+		$s = strtr( $name, array( 'ı' => 'i', 'İ' => 'I' ) );
+		return (string) preg_replace( '/[^a-z]/', '', strtolower( remove_accents( $s ) ) );
+	}
+
+	/**
+	 * İngilizce bedel metni: "€30.00m", "€500k", "Free", "Loan", "End of loan", "Undisclosed"…
+	 *
+	 * @param string $text Metin.
+	 * @return array{0:string,1:?float}
+	 */
+	private static function fee_en( string $text ): array {
+		$t   = strtolower( $text );
+		$fee = null;
+		if ( preg_match( '/€\s*([\d.,]+)\s*(m|k|million)?/iu', $text, $m ) ) {
+			$num = (float) str_replace( ',', '', $m[1] );
+			$mul = strtolower( $m[2] ?? '' );
+			$fee = $num * ( in_array( $mul, array( 'm', 'million' ), true ) ? 1000000 : ( 'k' === $mul ? 1000 : 1 ) );
+		}
+		if ( str_contains( $t, 'end of loan' ) || str_contains( $t, 'loan return' ) || str_contains( $t, 'return from loan' ) ) {
+			return array( 'kiralik_donus', null );
+		}
+		if ( str_contains( $t, 'loan' ) ) {
+			return array( 'kiralik', $fee );
+		}
+		if ( null !== $fee && $fee > 0 ) {
+			return array( 'bonservis', $fee );
+		}
+		if ( str_contains( $t, 'free' ) ) {
+			return array( 'bedelsiz', null );
+		}
+		if ( str_contains( $t, 'undisclosed' ) ) {
+			return array( 'aciklanmadi', null );
+		}
+		return array( 'diger', null );
 	}
 
 	/**

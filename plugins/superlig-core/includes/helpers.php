@@ -637,7 +637,7 @@ function superlig_get_top_cards( int $limit = 5 ): array {
  * Kulübün transferleri (aktif sezon): gelenler ve gidenler.
  *
  * @param string $team_id Sağlayıcı takım kimliği.
- * @return array{gelen:array<int,array<string,mixed>>,giden:array<int,array<string,mixed>>,kaynak:string}
+ * @return array{gelen:array<int,array<string,mixed>>,giden:array<int,array<string,mixed>>,kaynak:string,kaynaklar:string[]}
  */
 function superlig_get_transfers( string $team_id ): array {
 	global $wpdb;
@@ -645,6 +645,7 @@ function superlig_get_transfers( string $team_id ): array {
 		'gelen'  => array(),
 		'giden'  => array(),
 		'kaynak' => '',
+		'kaynaklar' => array(),
 	);
 	if ( '' === $team_id ) {
 		return $out;
@@ -662,8 +663,13 @@ function superlig_get_transfers( string $team_id ): array {
 	);
 	foreach ( (array) $rows as $r ) {
 		$out[ $r['team_in'] === $team_id ? 'gelen' : 'giden' ][] = $r;
-		$out['kaynak'] = $r['fee_source'];
+		if ( '' !== (string) $r['fee_source'] ) {
+			$out['kaynaklar'][ $r['fee_source'] ] = true;
+		}
 	}
+	// Birden çok kaynak olabilir (Türkçe + İngilizce Wikipedia); 'kaynak' geriye dönük uyumluluk için ilki.
+	$out['kaynaklar'] = array_keys( $out['kaynaklar'] );
+	$out['kaynak']    = (string) ( $out['kaynaklar'][0] ?? '' );
 	return $out;
 }
 
