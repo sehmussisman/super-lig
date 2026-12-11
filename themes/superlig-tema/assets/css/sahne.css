@@ -1553,7 +1553,7 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .sergi__ust { margin: 0; font-size: var(--fs-1); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-caps); display: flex; gap: var(--space-2); }
 .sergi__ad { margin: var(--space-1) 0 var(--space-3); color: inherit; font-family: var(--font-display); font-size: var(--fs-6); font-weight: 800; line-height: 0.95; text-transform: uppercase; }
 .sergi__olgular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-4); }
-.sergi__olgular dt { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-caps); opacity: 0.8; }
+.sergi__olgular dt { font-size: var(--fs-1); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 .sergi__olgular dd { margin: 0; font-weight: 600; }
 .sergi__git {
 	display: inline-flex;

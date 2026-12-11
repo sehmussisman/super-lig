@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.8.9' );
+define( 'SUPERLIG_THEME_VERSION', '0.9.0' );
 
 /**
  * Tema özelliklerini açar.
