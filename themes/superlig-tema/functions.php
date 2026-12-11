@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.8.2' );
+define( 'SUPERLIG_THEME_VERSION', '0.8.3' );
 
 /**
  * Tema özelliklerini açar.
@@ -71,9 +71,6 @@ function superlig_theme_assets(): void {
 		$handle = is_front_page() ? 'superlig-harita3d' : 'superlig-stadyum3d';
 		$file   = is_front_page() ? 'js/harita3d.js' : 'js/stadyum3d.js';
 		wp_enqueue_script( $handle, $uri . $file, array( 'maplibre' ), $ver, $defer );
-		if ( is_front_page() ) {
-			wp_enqueue_script( 'superlig-sergi', $uri . 'js/sergi.js', array(), $ver, $defer );
-		}
 		wp_add_inline_script(
 			$handle,
 			'window.SUPERLIG_MAP = ' . wp_json_encode(
@@ -115,6 +112,9 @@ function superlig_theme_assets(): void {
 		wp_enqueue_script( 'superlig-hareket', $uri . 'js/hareket.js', array( 'gsap', 'gsap-scrolltrigger', 'gsap-customease' ), $ver, $defer );
 		if ( is_front_page() ) {
 			wp_enqueue_script( 'superlig-hareket-ana', $uri . 'js/hareket-ana.js', array( 'superlig-hareket' ), $ver, $defer );
+			// Kulüp sergisi: ScrollTrigger + SplitText (dev kulüp adı harf harf).
+			wp_enqueue_script( 'gsap-splittext', $uri . 'vendor/gsap/SplitText.min.js', array( 'gsap' ), $gsap, $defer );
+			wp_enqueue_script( 'superlig-sergi', $uri . 'js/sergi.js', array( 'superlig-hareket', 'gsap-splittext' ), $ver, $defer );
 		}
 	}
 }
