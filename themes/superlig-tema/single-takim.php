@@ -90,7 +90,12 @@ while ( have_posts() ) :
 
 		<div data-sekmeler>
 			<div class="sekme-cubugu">
-				<div class="container">
+				<div class="container sekme-cubugu__ic">
+					<?php // Yapışkan kimlik: hero geçilince arma + kısa ad (dekoratif). hareket-kulup.js açar; JS/GSAP yoksa gizli kalır. ?>
+					<div class="sekme-kimlik" data-sekme-kimlik aria-hidden="true" hidden>
+						<?php superlig_theme_badge( $superlig_team, 'kucuk' ); ?>
+						<span class="sekme-kimlik__ad"><?php echo esc_html( $superlig_team['kisa_ad'] ); ?></span>
+					</div>
 					<div class="sekmeler" role="tablist" aria-label="<?php esc_attr_e( 'Kulüp bölümleri', 'superlig' ); ?>" hidden>
 						<?php foreach ( $superlig_tabs as $superlig_id => $superlig_label ) : ?>
 							<button type="button" class="sekme" role="tab" id="sekme-<?php echo esc_attr( $superlig_id ); ?>" aria-controls="<?php echo esc_attr( $superlig_id ); ?>" aria-selected="false" tabindex="-1"><?php echo esc_html( $superlig_label ); ?></button>

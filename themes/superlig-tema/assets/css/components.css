@@ -800,6 +800,24 @@
 
 .sekmeler[hidden] { display: none; }
 
+/* Yapışkan kimlik: hero geçilince sekme çubuğunun solunda kulübün arması ve kısa adı.
+   Dekoratif, tıklanmaz (pointer-events: none); alanı baştan ayrılır, sekmeler kaymaz. */
+.sekme-cubugu__ic { display: flex; align-items: center; gap: var(--space-3); }
+.sekme-cubugu__ic > .sekmeler { flex: 1 1 auto; min-width: 0; }
+.sekme-kimlik { display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); pointer-events: none; }
+.sekme-kimlik[hidden] { display: none; }
+.sekme-kimlik__ad {
+	color: var(--color-text);
+	font-family: var(--font-display);
+	font-weight: 700;
+	font-size: var(--fs-3);
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+@media (max-width: 767px) {
+	.sekme-kimlik__ad { display: none; }
+}
+
 .sekme {
 	flex: 0 0 auto;
 	min-height: calc(var(--tap) + var(--space-2));

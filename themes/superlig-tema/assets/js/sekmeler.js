@@ -32,6 +32,8 @@
 			if (updateHash) {
 				history.replaceState(null, '', `#${panels[index].id}`);
 			}
+			// Sayfa yüksekliği değişti: hareket katmanı konumlarını tazelesin.
+			wrap.dispatchEvent(new CustomEvent('superlig:sekme', { bubbles: true, detail: { id: panels[index].id } }));
 		};
 
 		const fromHash = () => {

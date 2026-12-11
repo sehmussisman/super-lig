@@ -61,6 +61,7 @@
 		scrub: seconds('--scrub-smooth'),
 		space3: px('--space-3'),
 		space5: px('--space-5'),
+		headerH: px('--header-h'),
 		ease: EASE,
 	});
 
@@ -101,6 +102,8 @@
 	window.addEventListener('pageshow', (e) => {
 		if (e.persisted) ScrollTrigger.refresh();
 	});
+	// Kulüp sayfasında sekme değişince panel yüksekliği değişir (sekmeler.js olayı).
+	document.addEventListener('superlig:sekme', () => ScrollTrigger.refresh());
 
 	/* ---------- Sayaçlar ---------- */
 

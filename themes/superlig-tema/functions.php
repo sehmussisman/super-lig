@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.8.3' );
+define( 'SUPERLIG_THEME_VERSION', '0.8.4' );
 
 /**
  * Tema özelliklerini açar.
@@ -115,6 +115,10 @@ function superlig_theme_assets(): void {
 			// Kulüp sergisi: ScrollTrigger + SplitText (dev kulüp adı harf harf).
 			wp_enqueue_script( 'gsap-splittext', $uri . 'vendor/gsap/SplitText.min.js', array( 'gsap' ), $gsap, $defer );
 			wp_enqueue_script( 'superlig-sergi', $uri . 'js/sergi.js', array( 'superlig-hareket', 'gsap-splittext' ), $ver, $defer );
+		} else {
+			// Kulüp sayfası: yapışkan kimlik (Flip) + tarihçe girişi. Sekmelerden sonra çalışır.
+			wp_enqueue_script( 'gsap-flip', $uri . 'vendor/gsap/Flip.min.js', array( 'gsap' ), $gsap, $defer );
+			wp_enqueue_script( 'superlig-hareket-kulup', $uri . 'js/hareket-kulup.js', array( 'superlig-hareket', 'gsap-flip', 'superlig-sekmeler' ), $ver, $defer );
 		}
 	}
 }
