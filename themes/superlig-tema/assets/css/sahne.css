@@ -224,6 +224,8 @@
 	color: var(--color-text-muted);
 }
 .maplibregl-ctrl-attrib a { color: var(--color-text); }
+/* Bağlantı yalnızca renkle ayrılmasın ([href]: maplibre-gl.css'ten sonra yüklenen text-decoration:none'ı geçer). */
+.maplibregl-ctrl-attrib a[href] { text-decoration: underline; }
 .maplibregl-ctrl-attrib-button { filter: invert(1); }
 .sahne .maplibregl-ctrl-bottom-right { bottom: var(--space-8); }
 .sahne .maplibregl-ctrl-bottom-left { bottom: var(--space-8); }
@@ -489,12 +491,42 @@
 	height: 100%;
 	animation: kay 60s linear infinite;
 }
-.kayan:hover .kayan__iz, .kayan:focus-within .kayan__iz { animation-play-state: paused; }
+.kayan:hover .kayan__iz, .kayan:focus-within .kayan__iz, .kayan.is-durdu .kayan__iz { animation-play-state: paused; }
+
+/* Durdur / oynat düğmesi: 44×44 dokunma alanı, ikon CSS ile (iki çubuk / üçgen). */
+.kayan__dugme {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	align-self: center;
+	width: var(--tap);
+	height: var(--tap);
+	padding: 0;
+	background: transparent;
+	border: 0;
+	color: var(--color-text);
+	cursor: pointer;
+}
+.kayan__dugme::before {
+	content: "";
+	width: var(--space-3);
+	height: var(--space-3);
+	box-sizing: border-box;
+	border-inline: var(--space-1) solid currentColor;
+}
+.kayan.is-durdu .kayan__dugme::before {
+	border: 0;
+	background: currentColor;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.kayan__dugme:hover { color: var(--color-gold); }
+.kayan__dugme:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 @keyframes kay { to { transform: translateX(-50%); } }
 
 @media (prefers-reduced-motion: reduce) {
 	.kayan__iz { animation: none; }
+	.kayan__dugme { display: none; }
 	.kayan__pencere { overflow-x: auto; }
 }
 

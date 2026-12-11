@@ -270,7 +270,7 @@
 		if (club.sira === 1) btn.classList.add('pin--lider');
 		btn.setAttribute(
 			'aria-label',
-			`${club.ad}, ${club.stadyum.ad}, ${club.stadyum.il}` + (club.sira ? `, ligde ${club.sira}.` : '') + '. Stadyuma uç.'
+			`${club.ad}, ${club.stadyum.ad}, ${club.stadyum.il}` + (club.sira ? `, ligde ${club.sira}. sırada` : '') + '. Stadyuma uç.'
 		);
 		const tail = el('span', 'pin__kuyruk');
 		const dot = badge(club, 'pin__nokta');
@@ -601,7 +601,7 @@
 				el('span', 'bant__ad', r.ad),
 				el('span', 'bant__puan num', r.puan)
 			);
-			btn.setAttribute('aria-label', `${r.sira}. ${r.ad}, ${r.puan} puan. Stadyuma uç.`);
+			btn.setAttribute('aria-label', `${r.ad}, ${r.sira}. sırada, ${r.puan} puan. Stadyuma uç.`);
 			const club = clubs.find((c) => r.kulup && c.id === r.kulup.id);
 			if (club) btn.addEventListener('click', () => selectClub(club, true));
 			li.append(btn);
@@ -633,6 +633,21 @@
 		second.setAttribute('aria-hidden', 'true'); // Sonsuz kaydırma kopyası.
 		track.append(make(), second);
 		ticker.querySelector('[data-kayan-icerik]').replaceChildren(track);
+		// Durdur/oynat düğmesi (WCAG 2.2.2). Hareket azaltılmışsa şerit zaten durgun: düğme yok.
+		if (reduce || ticker.querySelector('[data-kayan-dugme]')) return;
+		const toggle = el('button', 'kayan__dugme');
+		toggle.type = 'button';
+		toggle.dataset.kayanDugme = '';
+		const label = () => {
+			const paused = ticker.classList.contains('is-durdu');
+			toggle.setAttribute('aria-label', paused ? 'Son sonuçları oynat' : 'Son sonuçları durdur');
+		};
+		toggle.addEventListener('click', () => {
+			ticker.classList.toggle('is-durdu');
+			label();
+		});
+		label();
+		ticker.querySelector('[data-kayan-icerik]').before(toggle);
 	}
 
 	/* ================= Kurulum ================= */
