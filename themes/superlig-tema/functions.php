@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.7.0' );
+define( 'SUPERLIG_THEME_VERSION', '0.8.0' );
 
 /**
  * Tema özelliklerini açar.
@@ -104,6 +104,16 @@ function superlig_theme_assets(): void {
 		wp_enqueue_script( 'superlig-tablo', $uri . 'js/tablo.js', array(), $ver, $defer );
 		wp_enqueue_script( 'superlig-oyuncu', $uri . 'js/oyuncu.js', array(), $ver, $defer );
 	}
+
+	// Kaydırmaya bağlı hareket (GSAP, yerel kopya): yalnızca ana sayfa ve kulüp sayfası.
+	// Eklentiler (SplitText, Flip) yalnızca kullanan sahne eklendiğinde yüklenir.
+	if ( is_front_page() || is_singular( 'takim' ) ) {
+		$gsap = trim( (string) @file_get_contents( get_template_directory() . '/assets/vendor/gsap/VERSION' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		wp_enqueue_script( 'gsap', $uri . 'vendor/gsap/gsap.min.js', array(), $gsap, $defer );
+		wp_enqueue_script( 'gsap-scrolltrigger', $uri . 'vendor/gsap/ScrollTrigger.min.js', array( 'gsap' ), $gsap, $defer );
+		wp_enqueue_script( 'gsap-customease', $uri . 'vendor/gsap/CustomEase.min.js', array( 'gsap' ), $gsap, $defer );
+		wp_enqueue_script( 'superlig-hareket', $uri . 'js/hareket.js', array( 'gsap', 'gsap-scrolltrigger', 'gsap-customease' ), $ver, $defer );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'superlig_theme_assets' );
 
@@ -184,6 +194,22 @@ function superlig_theme_badge( array $team, string $size = '' ): void {
  */
 function superlig_theme_number( int $n ): string {
 	return number_format_i18n( $n );
+}
+
+/**
+ * Sayarak artan sayı. Ekran okuyucu yalnızca son değeri okur (sr-only);
+ * görünen kopya animasyon sırasında değişir ve aria-hidden'dır. JS yoksa ikisi de son değeri gösterir.
+ *
+ * @param int $n Son değer.
+ * @return void
+ */
+function superlig_theme_counter( int $n ): void {
+	$text = superlig_theme_number( $n );
+	printf(
+		'<span class="sr-only">%1$s</span><span class="sayac" data-sayac="%2$d" aria-hidden="true">%1$s</span>',
+		esc_html( $text ),
+		(int) $n
+	);
 }
 
 /**

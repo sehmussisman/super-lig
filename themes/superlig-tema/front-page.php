@@ -106,10 +106,10 @@ $superlig_leader   = $superlig_table[0] ?? null;
 
 		<section class="container rakamlar belir" aria-label="<?php esc_attr_e( 'Sezon rakamları', 'superlig' ); ?>">
 			<ul class="rakam-listesi">
-				<li class="rakam"><span class="rakam__deger num" data-sayac="<?php echo (int) count( $superlig_teams ); ?>"><?php echo (int) count( $superlig_teams ); ?></span><span class="rakam__ad"><?php esc_html_e( 'Kulüp', 'superlig' ); ?></span></li>
-				<li class="rakam"><span class="rakam__deger num" data-sayac="<?php echo (int) $superlig_games; ?>"><?php echo esc_html( superlig_theme_number( $superlig_games ) ); ?></span><span class="rakam__ad"><?php esc_html_e( 'Oynanan maç', 'superlig' ); ?></span></li>
-				<li class="rakam"><span class="rakam__deger num" data-sayac="<?php echo (int) $superlig_goals; ?>"><?php echo esc_html( superlig_theme_number( $superlig_goals ) ); ?></span><span class="rakam__ad"><?php esc_html_e( 'Atılan gol', 'superlig' ); ?></span></li>
-				<li class="rakam"><span class="rakam__deger num" data-sayac="<?php echo (int) $superlig_capacity; ?>"><?php echo esc_html( superlig_theme_number( $superlig_capacity ) ); ?></span><span class="rakam__ad"><?php esc_html_e( 'Toplam stat kapasitesi', 'superlig' ); ?></span></li>
+				<li class="rakam"><span class="rakam__deger num"><?php superlig_theme_counter( count( $superlig_teams ) ); ?></span><span class="rakam__ad"><?php esc_html_e( 'Kulüp', 'superlig' ); ?></span></li>
+				<li class="rakam"><span class="rakam__deger num"><?php superlig_theme_counter( $superlig_games ); ?></span><span class="rakam__ad"><?php esc_html_e( 'Oynanan maç', 'superlig' ); ?></span></li>
+				<li class="rakam"><span class="rakam__deger num"><?php superlig_theme_counter( $superlig_goals ); ?></span><span class="rakam__ad"><?php esc_html_e( 'Atılan gol', 'superlig' ); ?></span></li>
+				<li class="rakam"><span class="rakam__deger num"><?php superlig_theme_counter( $superlig_capacity ); ?></span><span class="rakam__ad"><?php esc_html_e( 'Toplam stat kapasitesi', 'superlig' ); ?></span></li>
 			</ul>
 		</section>
 

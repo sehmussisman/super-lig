@@ -62,7 +62,15 @@ while ( have_posts() ) :
 				</div>
 				<dl class="kulup-hero__rakam belir">
 					<div><dt><?php esc_html_e( 'Sıra', 'superlig' ); ?></dt><dd class="num"><?php echo esc_html( $superlig_team['sira'] ? $superlig_team['sira'] . '.' : '—' ); ?></dd></div>
-					<div><dt><?php esc_html_e( 'Puan', 'superlig' ); ?></dt><dd class="num" <?php echo null !== $superlig_team['puan'] ? 'data-sayac="' . (int) $superlig_team['puan'] . '"' : ''; ?>><?php echo esc_html( null !== $superlig_team['puan'] ? (string) $superlig_team['puan'] : '—' ); ?></dd></div>
+					<div><dt><?php esc_html_e( 'Puan', 'superlig' ); ?></dt><dd class="num">
+						<?php
+						if ( null !== $superlig_team['puan'] ) {
+							superlig_theme_counter( (int) $superlig_team['puan'] );
+						} else {
+							echo '—';
+						}
+						?>
+					</dd></div>
 					<div><dt><?php esc_html_e( 'Averaj', 'superlig' ); ?></dt><dd class="num"><?php echo esc_html( null !== $superlig_team['averaj'] ? ( $superlig_team['averaj'] > 0 ? '+' : '' ) . $superlig_team['averaj'] : '—' ); ?></dd></div>
 					<div><dt><?php esc_html_e( 'Form', 'superlig' ); ?></dt><dd><?php superlig_theme_form( $superlig_team['form'] ); ?></dd></div>
 				</dl>
@@ -151,7 +159,15 @@ while ( have_posts() ) :
 							$superlig_years = $superlig_team['kupa_yillari'][ $superlig_key ];
 							?>
 							<li class="kupa<?php echo $superlig_count ? ' kupa--var' : ''; ?>">
-								<span class="kupa__sayi num" <?php echo $superlig_count ? 'data-sayac="' . (int) $superlig_count . '"' : ''; ?>><?php echo (int) $superlig_count; ?></span>
+								<span class="kupa__sayi num">
+									<?php
+									if ( $superlig_count ) {
+										superlig_theme_counter( $superlig_count );
+									} else {
+										echo '0';
+									}
+									?>
+								</span>
 								<span class="kupa__ad"><?php echo esc_html( $superlig_cup_label ); ?></span>
 								<?php if ( $superlig_years ) : ?>
 									<ul class="kupa__yillar" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: kupa */ __( '%s yılları', 'superlig' ), $superlig_cup_label ) ); ?>">

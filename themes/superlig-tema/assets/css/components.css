@@ -892,6 +892,9 @@
 
 .kupa__sayi--yok { color: var(--color-text-muted); }
 
+/* Sayarak artan sayı: genişliği JS ayırabilsin diye satır içi blok. */
+.sayac { display: inline-block; }
+
 .kupa__ad {
 	color: var(--color-text-muted);
 	font-size: var(--fs-1);
