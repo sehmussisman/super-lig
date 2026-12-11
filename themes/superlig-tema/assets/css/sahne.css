@@ -772,6 +772,24 @@
 	background: var(--accent);
 }
 
+/*
+ * Açılı kesim girişi (TV grafiği). Öğeleri hareket.js ekler; JS veya GSAP yoksa hiçbiri yok.
+ * Panelin açılı şekli sabit (clip-path animasyonu YOK); hareket yalnızca transform: scaleX.
+ */
+.kesim-metin { display: inline-block; }
+.kesim {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	right: calc(var(--cut) * -1);
+	background: var(--accent);
+	clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+	transform: scaleX(0);
+	transform-origin: left center;
+	pointer-events: none;
+}
+
 .ara-baslik {
 	margin: var(--space-6) 0 var(--space-3);
 	color: var(--color-text-muted);
@@ -1680,25 +1698,17 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 			animation-timeline: scroll(root);
 			animation-range: 0 70vh;
 		}
-		/* Bölüm başlıkları ekrana girerken perde gibi açılır. */
+		/* Bölüm başlıkları ekrana girerken soldan kayarak belirir (yalnızca transform + opacity).
+		   Ana sayfa bölüm başlıklarını (.bolum__bas h2) hareket.js'teki açılı kesim girişi yönetir. */
 		.sekme-paneli h2,
-		.bolum__bas h2,
 		.ara-baslik {
 			animation: baslik-ac linear both;
 			animation-timeline: view();
 			animation-range: entry 0% entry 80%;
-		}
-		/* Ana sayfa bölümleri: dikey kaydırmayla hafif büyüyerek gelir. */
-		.lig-merkezi > .bolum,
-		.lig-merkezi > .rakamlar {
-			animation: bolum-gel linear both;
-			animation-timeline: view();
-			animation-range: entry 0% cover 25%;
 		}
 	}
 }
 @keyframes dev-kay { to { transform: translateX(-30%); opacity: 0.04; } }
 @keyframes arma-don { to { transform: rotate(-20deg) scale(0.82); } }
 @keyframes stad-geri { to { transform: translateY(var(--space-7)) scale(0.94); opacity: 0.7; } }
-@keyframes baslik-ac { from { clip-path: inset(0 100% 0 0); opacity: 0; transform: translateX(calc(var(--space-5) * -1)); } }
-@keyframes bolum-gel { from { opacity: 0.2; transform: translateY(var(--space-8)) scale(0.97); } }
+@keyframes baslik-ac { from { opacity: 0; transform: translateX(calc(var(--space-5) * -1)); } }

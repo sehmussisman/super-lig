@@ -33,6 +33,9 @@
 		return raw.endsWith('ms') ? n / 1000 : n;
 	};
 
+	/** "24px" gibi bir boşluk token'ını sayıya çevirir. */
+	const px = (name) => parseFloat(readVar(name)) || 0;
+
 	/** tokens.css'teki cubic-bezier'den aynı eğriyi CustomEase ile üretir; adı döndürür. */
 	const easeFromToken = (name, fallback) => {
 		const m = readVar(name).match(/cubic-bezier\(([^)]+)\)/);
@@ -56,6 +59,8 @@
 		count: seconds('--dur-count'),
 		chainMax: seconds('--dur-chain-max'),
 		scrub: seconds('--scrub-smooth'),
+		space3: px('--space-3'),
+		space5: px('--space-5'),
 		ease: EASE,
 	});
 
@@ -164,6 +169,44 @@
 			});
 		};
 	});
+
+	/* ---------- Açılı kesim girişleri (ana sayfa bölüm başlıkları) ---------- */
+
+	// Başlık metni bir sarmalayıcıya alınır, yanına dekoratif açılı panel eklenir.
+	// Ekran okuyucu için başlık metni değişmez; panel aria-hidden.
+	const cuts = select('.bolum__bas h2').map((h2) => {
+		const text = document.createElement('span');
+		text.className = 'kesim-metin';
+		while (h2.firstChild) text.appendChild(h2.firstChild);
+		const panel = document.createElement('span');
+		panel.className = 'kesim';
+		panel.setAttribute('aria-hidden', 'true');
+		h2.append(text, panel);
+		return { h2, text, panel };
+	});
+
+	if (cuts.length) {
+		add((durum, t) => {
+			if (durum.azalt) return;
+			cuts.forEach(({ h2, text, panel }) => {
+				const tl = gsap.timeline({
+					scrollTrigger: { trigger: h2, start: 'top 85%', once: true },
+				});
+				if (durum.mobil) {
+					// Mobil: panel yok, başlık yalnızca soldan belirir.
+					tl.from(text, { opacity: 0, x: -t.space3, duration: t.dur3, ease: t.ease.cine });
+					return;
+				}
+				// Masaüstü: panel soldan açılır, sağa doğru kapanırken başlık altından çıkar.
+				// Toplam süre --dur-chain-max'ı geçmez.
+				const half = Math.min(t.dur3 / 2, Math.max(0, (t.chainMax - t.dur3) / 0.8));
+				tl.fromTo(panel, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: half, ease: t.ease.out })
+					.set(panel, { transformOrigin: 'right center' })
+					.to(panel, { scaleX: 0, duration: half, ease: t.ease.cine })
+					.from(text, { opacity: 0, x: -t.space5, duration: t.dur3, ease: t.ease.cine }, half * 0.8);
+			});
+		});
+	}
 
 	window.SuperligHareket = Object.freeze({ gsap, ScrollTrigger, MQ, EASE, tokens, isSafe, select, add });
 })();
