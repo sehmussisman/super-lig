@@ -1491,7 +1491,8 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	font-weight: 700;
 	color: var(--club-accent);
 }
-.oyuncu__foto img { width: 100%; height: 100%; border-radius: var(--radius-full); object-fit: cover; object-position: 50% 18%; }
+/* Resim kutuya sabit: dikey fotoğraflar grid satırını uzatıp taşmasın */
+.oyuncu__foto img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--radius-full); object-fit: cover; object-position: 50% 8%; }
 .oyuncu__foto .oyuncu__no {
 	position: absolute;
 	right: -6px;
@@ -1543,7 +1544,8 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	background: var(--color-bg);
 	box-shadow: 0 0 0 3px var(--club-2), 0 0 0 5px var(--color-bg);
 }
-.oyuncu-pencere__foto img { width: 100%; height: 100%; border-radius: var(--radius-full); object-fit: cover; object-position: 50% 18%; }
+/* Resim kutuya sabit: dikey fotoğraflar grid satırını uzatıp taşmasın */
+.oyuncu-pencere__foto img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--radius-full); object-fit: cover; object-position: 50% 8%; }
 .oyuncu-pencere__harf { color: var(--club-accent); font-family: var(--font-display); font-size: var(--fs-7); font-weight: 700; }
 .oyuncu-pencere__no {
 	position: absolute;
