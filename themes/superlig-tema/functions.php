@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tema sürümü. CSS/JS dosyalarının önbellek kırma parametresi olarak kullanılacak.
-define( 'SUPERLIG_THEME_VERSION', '0.9.5' );
+define( 'SUPERLIG_THEME_VERSION', '0.9.6' );
 
 /**
  * Tema özelliklerini açar.
@@ -277,6 +277,35 @@ JS;
 }
 add_action( 'wp_head', 'superlig_theme_view_transition_guard', 0 );
 
+
+/**
+ * Puan tablosu bölgesinin rengi. Sağlayıcının (ESPN) renkleri birbirine çok yakın
+ * pastel tonlar olduğu için bölge adına göre tokens.css'teki belirgin renk seçilir.
+ * Tanınmayan bir bölgede sağlayıcının rengi (doğrulanmış hex) kullanılır.
+ *
+ * @param string $label    Bölge adı, ör. "Şampiyonlar Ligi ön eleme".
+ * @param string $fallback Sağlayıcının rengi.
+ * @return string CSS değeri (ör. "var(--zone-uel)") ya da boş.
+ */
+function superlig_theme_zone_color( string $label, string $fallback = '' ): string {
+	$l = mb_strtolower( $label );
+	if ( '' === $l ) {
+		return '';
+	}
+	if ( false !== mb_strpos( $l, 'düşme' ) ) {
+		return 'var(--zone-rel)';
+	}
+	if ( false !== mb_strpos( $l, 'şampiyonlar' ) ) {
+		return false !== mb_strpos( $l, 'eleme' ) ? 'var(--zone-ucl-q)' : 'var(--zone-ucl)';
+	}
+	if ( false !== mb_strpos( $l, 'avrupa' ) ) {
+		return 'var(--zone-uel)';
+	}
+	if ( false !== mb_strpos( $l, 'konferans' ) ) {
+		return 'var(--zone-uecl)';
+	}
+	return (string) sanitize_hex_color( $fallback );
+}
 
 /**
  * Form çipleri (G/B/M): renk + harf + başlık; renk tek başına anlam taşımaz.

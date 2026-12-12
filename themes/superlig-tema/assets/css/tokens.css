@@ -43,6 +43,13 @@
 	--state-loss: #F87171;        /* Mağlubiyet — vurgu kırmızısından AYRI */
 	--state-stale: #FB923C;       /* Eski veri uyarısı — kupa altını DEĞİL */
 
+	/* Puan tablosu bölgeleri: ayrı tonlar, hepsi zeminde ≥5:1 (metin dışı öğe, en az 3:1 gerekir) */
+	--zone-ucl: #3B82F6;          /* Şampiyonlar Ligi — mavi, 5.09:1 */
+	--zone-ucl-q: #22D3EE;        /* Şampiyonlar Ligi ön eleme — turkuaz, 10.36:1 */
+	--zone-uel: #F97316;          /* Avrupa Ligi — turuncu, 6.68:1 */
+	--zone-uecl: #A3E635;         /* Konferans Ligi — açık yeşil, 12.42:1 */
+	--zone-rel: var(--state-loss); /* Düşme — mağlubiyet rengi, site kırmızısı DEĞİL */
+
 	/* --- Kulüp (single-takim'de satır içi değerle ezilir) --- */
 	--club-1: var(--color-surface);
 	--club-2: var(--color-text);

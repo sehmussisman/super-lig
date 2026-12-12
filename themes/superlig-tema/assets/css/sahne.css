@@ -864,7 +864,7 @@
 .puan__satir { transition: background var(--dur-1) var(--ease-out); }
 .puan__satir:hover { background: var(--color-surface-2); }
 .puan__sira { position: relative; width: var(--space-7); }
-.puan__bolge { position: absolute; left: 0; top: var(--space-1); bottom: var(--space-1); width: 3px; background: var(--bolge, transparent); }
+.puan__bolge { position: absolute; left: 0; top: var(--space-1); bottom: var(--space-1); width: var(--space-1); border-radius: var(--radius-1); background: var(--bolge, transparent); }
 .puan__kulup { display: inline-flex; align-items: center; vertical-align: middle; gap: var(--space-3); max-width: 100%; color: var(--color-text); text-decoration: none; }
 .puan__kulup:hover .truncate { text-decoration: underline; }
 .puan__puan { font-family: var(--font-display); font-size: var(--fs-3); font-weight: 700; }
@@ -886,7 +886,7 @@
 
 .bolge-aciklama { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; padding: 0; list-style: none; color: var(--color-text-muted); font-size: var(--fs-1); }
 .bolge-aciklama li { display: inline-flex; align-items: center; gap: var(--space-2); }
-.bolge-aciklama__renk { width: var(--space-3); height: var(--space-3); background: var(--bolge, var(--color-line)); border-radius: 2px; }
+.bolge-aciklama__renk { width: var(--space-4); height: var(--space-3); background: var(--bolge, var(--color-line)); border-radius: var(--radius-1); }
 
 /* Sıralanabilir başlık */
 .sirala { padding: 0; background: none; border: 0; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }

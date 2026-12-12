@@ -33,11 +33,12 @@ $superlig_zones = array();
 			<?php
 			foreach ( $superlig_rows as $superlig_r ) :
 				$superlig_c = $superlig_r['kulup'];
+				$superlig_zone = superlig_theme_zone_color( $superlig_r['bolge'], $superlig_r['bolge_r'] );
 				if ( $superlig_r['bolge'] ) {
-					$superlig_zones[ $superlig_r['bolge'] ] = sanitize_hex_color( $superlig_r['bolge_r'] );
+					$superlig_zones[ $superlig_r['bolge'] ] = $superlig_zone;
 				}
 				?>
-				<tr class="puan__satir" style="<?php echo $superlig_c ? superlig_theme_club_style( $superlig_c ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo $superlig_r['bolge_r'] && sanitize_hex_color( $superlig_r['bolge_r'] ) ? '--bolge:' . esc_attr( sanitize_hex_color( $superlig_r['bolge_r'] ) ) . ';' : ''; ?>">
+				<tr class="puan__satir" style="<?php echo $superlig_c ? superlig_theme_club_style( $superlig_c ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php echo $superlig_zone ? '--bolge:' . esc_attr( $superlig_zone ) . ';' : ''; ?>">
 					<td class="puan__sira num">
 						<span class="puan__bolge" <?php echo $superlig_r['bolge'] ? 'title="' . esc_attr( $superlig_r['bolge'] ) . '"' : ''; ?>></span>
 						<?php echo (int) $superlig_r['sira']; ?>
