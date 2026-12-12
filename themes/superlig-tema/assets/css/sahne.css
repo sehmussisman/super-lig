@@ -1864,3 +1864,16 @@ button.oyuncu:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @keyframes arma-don { to { transform: rotate(-20deg) scale(0.82); } }
 @keyframes stad-geri { to { transform: translateY(var(--space-7)) scale(0.94); opacity: 0.7; } }
 @keyframes baslik-ac { from { opacity: 0; transform: translateX(calc(var(--space-5) * -1)); } }
+
+/* Oyuncu penceresi: künye ve bilgi kutusu kariyer tablosu (Wikipedia) */
+.oyuncu-kunye { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--space-3); margin: var(--space-4) 0 0; }
+.oyuncu-kunye div { display: grid; gap: var(--space-1); }
+.oyuncu-kunye dt { color: var(--color-text-muted); font-size: var(--fs-1); }
+.oyuncu-kunye dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.kariyer-tablo { width: 100%; }
+.kariyer-tablo th[scope="row"] { font-weight: 600; text-align: left; }
+.kariyer-tablo td:first-child { color: var(--color-text-muted); white-space: nowrap; }
+.kariyer-tablo td:nth-child(n+3), .kariyer-tablo tfoot td { text-align: right; }
+.kariyer-tablo__simdi th[scope="row"] { box-shadow: inset 3px 0 0 var(--club-accent); padding-left: var(--space-3); }
+.kariyer-tablo__kiralik { display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-1); color: var(--color-text-muted); border: var(--border-1); border-radius: var(--radius-1); font-size: var(--fs-1); font-weight: 400; }
+.kariyer-tablo tfoot th, .kariyer-tablo tfoot td { border-top: var(--border-1); font-weight: 700; }

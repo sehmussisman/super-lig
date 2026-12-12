@@ -646,6 +646,7 @@ function superlig_get_transfers( string $team_id ): array {
 		'giden'  => array(),
 		'kaynak' => '',
 		'kaynaklar' => array(),
+		'kadro_fark' => '',
 	);
 	if ( '' === $team_id ) {
 		return $out;
@@ -663,8 +664,12 @@ function superlig_get_transfers( string $team_id ): array {
 	);
 	foreach ( (array) $rows as $r ) {
 		$out[ $r['team_in'] === $team_id ? 'gelen' : 'giden' ][] = $r;
-		if ( '' !== (string) $r['fee_source'] ) {
+		// Kadro karşılaştırması satırlarının kaynağı oyuncunun kendi maddesidir: satırda gösterilir, blok atfına girmez.
+		if ( '' !== (string) $r['fee_source'] && 'wikipedia_kadro' !== $r['provider'] ) {
 			$out['kaynaklar'][ $r['fee_source'] ] = true;
+		}
+		if ( 'wikipedia_kadro' === $r['provider'] ) {
+			$out['kadro_fark'] = (string) ( ( (array) get_option( 'sl_wiki_squad_diffs', array() ) )[ $team_id ] ?? '' );
 		}
 	}
 	// Birden çok kaynak olabilir (Türkçe + İngilizce Wikipedia); 'kaynak' geriye dönük uyumluluk için ilki.
@@ -733,6 +738,7 @@ function superlig_get_player_profiles( string $team_id ): array {
 			'lisans_url'  => $r['photo_license_url'],
 			'foto_sayfa'  => $r['photo_page'],
 			'kariyer'     => json_decode( (string) $r['career'], true ) ?: array(),
+			'bilgi'       => json_decode( (string) ( $r['details'] ?? '' ), true ) ?: null,
 		);
 	}
 	return $out;

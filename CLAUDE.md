@@ -263,8 +263,14 @@ sezon transferleri + TFF harcama limitleri (tr "{sezon} Süper Lig transferleri"
 "List of Turkish football transfers summer {yıl}" (+ winter): yalnızca sezon içinde (1 Haz–31 May) tarihli ve Türkçe
 sayfada olmayan satırlar eklenir (sayfa 2026-12-12 itibarıyla büyük ölçüde geçen sezondan kopya). Türkçe sayfada kendi
 bölümü boş kulüpler için üçüncü yol: "{Kulüp} kadrosu" şablonunun 31 Mayıs öncesi son sürümü ile güncel sürümü karşılaştırılır
-(katılan/ayrılan, bedel "Kadro karşılaştırması", kaynak iki sürümün fark adresi; karşı kulüp yalnızca ESPN kadrosu veya
-Wikidata kariyeriyle doğrulanırsa yazılır). Elle transfer girişi yok (Şehmus). Her değer kaynak adresi + tarihle saklanır.
+(yalnızca ADAY listesi). Her aday oyuncunun kendi Wikipedia bilgi kutusuyla doğrulanır (`Superlig_Infobox`): katılanın
+bu kulüpteki dönemi sezonun ilk yılında başlamalı (geldiği kulüp = önceki satır), ayrılanın başka kulüpte o yıl başlayan
+dönemi olmalı ya da buradaki dönemi o yıl kapanmış olmalı (emekli/kulüpsüz yalnızca bilgi kutusu öyle diyorsa).
+Doğrulanamayan aday yazılmaz. Bedel "Bedel bilinmiyor", satırda oyuncu maddesine bağlantı. Şablonun eski sürümleri güncel
+tutulmayabildiği için doğrulama ŞART (2026-12-12: 109 adayın 54'ü doğrulandı).
+**Oyuncu kartları (şema 6):** `sl_player_profiles.details` = oyuncunun Wikipedia bilgi kutusu (kulüp kulüp yıl/maç/gol,
+kiralık, altyapı, milli takım, boy, doğum yeri, mevki); pencerede tablo + CC BY-SA atfı, yoksa Wikidata kariyeri.
+Piyasa değeri yine yalnızca Transfermarkt bağlantısı. Elle transfer girişi yok (Şehmus). Her değer kaynak adresi + tarihle saklanır.
 **Armalar açık** (Şehmus onayı): Wikipedia bilgi kutusundaki dosya bir kez indirilip `uploads/superlig/logos/{post_id}.png`.
 (ESPN logo sunucusu bu ağdan TLS hatası verdiği için kullanılmadı.) Piyasa değeri için ücretsiz/yasal kaynak yok: değer kopyalanmaz; oyuncu penceresinde Wikidata P2446 kimliğiyle
 Transfermarkt'ın kendi sayfasına bağlantı verilir. **Oyuncu profilleri** (`Superlig_Players`, `sl_player_profiles`, şema 5,

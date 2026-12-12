@@ -154,7 +154,9 @@ class Superlig_Players {
 					$details += self::details( $chunk );
 				}
 				$ph      = self::photos( array_filter( array_column( $details, 'image', 'qid' ) ) );
-				$n      += self::save( $matched, $details, $ph );
+				// Oyuncunun Wikipedia bilgi kutusu: kulüp kulüp kariyer (maç/gol), altyapı, milli takım, boy, doğum yeri.
+				$boxes   = Superlig_Infobox::from_qids( array_keys( $details ) );
+				$n      += self::save( $matched, $details, $ph, $boxes );
 				$photos += count( $ph );
 			} catch ( Superlig_Provider_Exception $e ) {
 				$errors[] = $club->post_title;
@@ -236,9 +238,10 @@ class Superlig_Players {
 	 * @param array<string,array{0:string,1:string}> $matched Eşleşmeler.
 	 * @param array<string,array<string,mixed>>      $details Ayrıntılar.
 	 * @param array<string,array<string,string>>     $photos  Fotoğraflar.
+	 * @param array<string,array<string,mixed>>      $boxes   QID → bilgi kutusu (Superlig_Infobox).
 	 * @return int Yazılan satır.
 	 */
-	private static function save( array $matched, array $details, array $photos ): int {
+	private static function save( array $matched, array $details, array $photos, array $boxes = array() ): int {
 		global $wpdb;
 		$table    = $wpdb->prefix . 'sl_player_profiles';
 		$provider = superlig_provider_id();
@@ -253,12 +256,12 @@ class Superlig_Players {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->query(
 				$wpdb->prepare(
-					"INSERT INTO {$table} (provider, player_id, qid, tm_id, birth_date, photo, photo_credit, photo_license, photo_license_url, photo_page, career, match_method, updated_at)
-					VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+					"INSERT INTO {$table} (provider, player_id, qid, tm_id, birth_date, photo, photo_credit, photo_license, photo_license_url, photo_page, career, details, match_method, updated_at)
+					VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 					ON DUPLICATE KEY UPDATE qid = VALUES(qid), tm_id = VALUES(tm_id), birth_date = VALUES(birth_date),
 					photo = IF(VALUES(photo) = '', photo, VALUES(photo)), photo_credit = IF(VALUES(photo) = '', photo_credit, VALUES(photo_credit)),
 					photo_license = IF(VALUES(photo) = '', photo_license, VALUES(photo_license)), photo_license_url = IF(VALUES(photo) = '', photo_license_url, VALUES(photo_license_url)),
-					photo_page = IF(VALUES(photo) = '', photo_page, VALUES(photo_page)), career = VALUES(career), match_method = VALUES(match_method), updated_at = VALUES(updated_at)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					photo_page = IF(VALUES(photo) = '', photo_page, VALUES(photo_page)), career = VALUES(career), details = IF(VALUES(details) = '', details, VALUES(details)), match_method = VALUES(match_method), updated_at = VALUES(updated_at)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					$provider,
 					(string) $player_id,
 					$qid,
@@ -270,6 +273,7 @@ class Superlig_Players {
 					mb_substr( $ph['license_url'] ?? '', 0, 191 ),
 					mb_substr( $ph['page'] ?? '', 0, 255 ),
 					wp_json_encode( $d['career'] ),
+					isset( $boxes[ $qid ] ) ? (string) wp_json_encode( $boxes[ $qid ] ) : '',
 					$method,
 					$now
 				)

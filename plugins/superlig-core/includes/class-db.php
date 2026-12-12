@@ -15,7 +15,7 @@ class Superlig_DB {
 	/**
 	 * Şema sürümü. Tablo yapısı değişince artırılır.
 	 */
-	const SCHEMA_VERSION = '5';
+	const SCHEMA_VERSION = '6';
 
 	/**
 	 * Kayıtlı şema sürümü eskiyse tabloları kurar/günceller ve adresleri yeniler.
@@ -162,6 +162,7 @@ class Superlig_DB {
   photo_license_url varchar(191) NOT NULL DEFAULT '',
   photo_page varchar(255) NOT NULL DEFAULT '',
   career longtext NULL,
+  details longtext NULL,
   match_method varchar(16) NOT NULL DEFAULT '',
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),

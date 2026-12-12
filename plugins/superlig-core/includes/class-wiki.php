@@ -32,6 +32,11 @@ class Superlig_Wiki {
 	const EMPTY_SECTIONS = 'sl_wiki_empty_transfer_sections';
 
 	/**
+	 * Kadro karşılaştırmasında kullanılan sürüm farkı adresleri (atıf için).
+	 */
+	const SQUAD_DIFFS = 'sl_wiki_squad_diffs';
+
+	/**
 	 * Kancalar.
 	 *
 	 * @return void
@@ -103,7 +108,7 @@ class Superlig_Wiki {
 	 * @return array<string,mixed>
 	 * @throws Superlig_Provider_Exception Ağ veya biçim hatasında.
 	 */
-	private static function api( string $host, array $params ): array {
+	public static function api( string $host, array $params ): array {
 		$allowed = array( 'tr.wikipedia.org', 'en.wikipedia.org', 'www.wikidata.org' );
 		if ( ! in_array( $host, $allowed, true ) ) {
 			throw new Superlig_Provider_Exception( 'wiki', 0, 'izinsiz sunucu' );
@@ -976,6 +981,9 @@ class Superlig_Wiki {
 	 */
 	private static function transfers_squad(): string {
 		global $wpdb;
+		if ( function_exists( 'set_time_limit' ) ) {
+			set_time_limit( 600 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Oyuncu maddeleri tek tek indirilir.
+		}
 		$empty  = array_filter( (array) get_option( self::EMPTY_SECTIONS, array() ) );
 		$table  = $wpdb->prefix . 'sl_transfers';
 		$season = superlig_active_season();
@@ -994,15 +1002,19 @@ class Superlig_Wiki {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT name, team_id FROM {$wpdb->prefix}sl_players WHERE season = %s AND left_team = 0", $season ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$now_in[ self::person_key( $r['name'] ) ] = (string) $r['team_id'];
 		}
-		// Wikidata kariyerleri (oyuncu profilleri): ad anahtarı → kariyer.
-		$careers = array();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		foreach ( (array) $wpdb->get_results( "SELECT p.name, f.career FROM {$wpdb->prefix}sl_players p JOIN {$wpdb->prefix}sl_player_profiles f ON f.player_id = p.player_id AND f.provider = p.provider", ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$careers[ self::person_key( $r['name'] ) ] = (array) json_decode( (string) $r['career'], true );
-		}
 
-		$rows = array();
-		$done = array();
+		$rows       = array();
+		$done       = array();
+		$diffs      = array();
+		$unverified = 0;
+		$alias      = array();
+		foreach ( $clubs as $pid => $cc ) {
+			foreach ( array( get_the_title( $pid ), $cc['tr'], $cc['en'] ) as $nm ) {
+				if ( '' !== self::club_key( (string) $nm ) && '' !== $cc['api'] ) {
+					$alias[ self::club_key( (string) $nm ) ] = array( $pid, $cc['api'] );
+				}
+			}
+		}
 		foreach ( $empty as $api ) {
 			if ( ! isset( $by_api[ $api ] ) || '' === $by_api[ $api ][1]['tr'] ) {
 				continue;
@@ -1022,15 +1034,48 @@ class Superlig_Wiki {
 			if ( count( $a ) < 11 || count( $b ) < 11 ) {
 				continue; // Makul bir kadro değil: yazma.
 			}
-			$src = 'https://tr.wikipedia.org/w/index.php?title=' . rawurlencode( str_replace( ' ', '_', $title ) ) . '&diff=' . $new['id'] . '&oldid=' . $old['id'];
-			foreach ( array_diff_key( $b, $a ) as $pk => $name ) {
-				$rows[] = array( $name, $pk, $api, '', self::previous_club( $careers[ $pk ] ?? array(), $year ), $src );
+			$src_diff = 'https://tr.wikipedia.org/w/index.php?title=' . rawurlencode( str_replace( ' ', '_', $title ) ) . '&diff=' . $new['id'] . '&oldid=' . $old['id'];
+			// Aday listesi (kadro farkı) → oyuncunun kendi maddesiyle doğrulama.
+			$cands = array();
+			foreach ( array_diff_key( $b, $a ) as $pk => $p ) {
+				$cands[] = array( 'gelen', $pk, $p );
 			}
-			foreach ( array_diff_key( $a, $b ) as $pk => $name ) {
-				$to     = $now_in[ $pk ] ?? '';
-				$to     = ( '' !== $to && $to !== $api && isset( $by_api[ $to ] ) ) ? $to : '';
-				$rows[] = array( $name, $pk, $to, $api, '', $src );
+			foreach ( array_diff_key( $a, $b ) as $pk => $p ) {
+				$cands[] = array( 'giden', $pk, $p );
 			}
+			$boxes = Superlig_Infobox::from_tr_titles( array_values( array_filter( array_map( static fn( $x ) => $x[2]['link'], $cands ) ) ) );
+			$keys  = array_flip( array_filter( array_map( array( __CLASS__, 'club_key' ), array( get_the_title( $post_id ), $c['tr'], $c['en'] ) ) ) );
+			$is_us = static fn( array $s ): bool => isset( $keys[ self::club_key( $s['kulup'] ) ] ) || ( '' !== $s['link'] && isset( $keys[ self::club_key( $s['link'] ) ] ) );
+			foreach ( $cands as [ $dir, $pk, $p ] ) {
+				$box = '' !== $p['link'] ? ( $boxes[ $p['link'] ] ?? null ) : null;
+				if ( ! $box ) {
+					++$unverified;
+					continue;
+				}
+				$st = $box['kulupler'];
+				$v  = 'gelen' === $dir ? self::verify_in( $st, $is_us, $year ) : self::verify_out( $st, $is_us, $year, $box['durum'] );
+				if ( ! $v ) {
+					++$unverified;
+					continue;
+				}
+				[ $other, $loan ] = $v;
+				// Maddede gittiği kulüp yoksa: oyuncu şu an başka bir Süper Lig kulübünün ESPN kadrosunda mı?
+				if ( 'giden' === $dir && '' === $other && isset( $now_in[ $pk ] ) && $now_in[ $pk ] !== $api && isset( $by_api[ $now_in[ $pk ] ] ) ) {
+					$other = get_the_title( $by_api[ $now_in[ $pk ] ][0] );
+				}
+				$other_api        = ( $alias[ self::club_key( $other ) ] ?? array( 0, '' ) )[1];
+				$other_api        = $other_api === $api ? '' : $other_api;
+				$rows[]           = array(
+					$p['name'],
+					$pk,
+					'gelen' === $dir ? $api : $other_api,
+					'gelen' === $dir ? $other_api : $api,
+					$other,
+					$box['kaynak'],
+					$loan ? 'kiralik' : 'diger',
+				);
+			}
+			$diffs[ $api ] = $src_diff;
 			$done[] = get_the_title( $post_id );
 		}
 
@@ -1049,7 +1094,7 @@ class Superlig_Wiki {
 		$n   = 0;
 		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->query( "DELETE FROM {$table} WHERE provider = 'wikipedia_kadro' AND is_manual = 0" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		foreach ( $rows as [ $name, $pk, $in, $out, $other_name, $src ] ) {
+		foreach ( $rows as [ $name, $pk, $in, $out, $other_name, $src, $type ] ) {
 			if ( ( '' !== $in && isset( $have[ $pk . '|' . $in ] ) ) || ( '' !== $out && isset( $have[ $pk . '|' . $out ] ) ) ) {
 				continue;
 			}
@@ -1059,7 +1104,7 @@ class Superlig_Wiki {
 			$wpdb->query(
 				$wpdb->prepare(
 					"INSERT INTO {$table} (provider, transfer_key, player_id, player_name, player_nat, transfer_date, team_in, team_out, team_in_name, team_out_name, type, fee, fee_currency, fee_text, fee_source, season, is_manual, updated_at)
-					VALUES ('wikipedia_kadro', %s, '', %s, '', NULL, %s, %s, %s, %s, 'diger', NULL, '', %s, %s, %s, 0, %s)
+					VALUES ('wikipedia_kadro', %s, '', %s, '', NULL, %s, %s, %s, %s, %s, NULL, '', %s, %s, %s, 0, %s)
 					ON DUPLICATE KEY UPDATE updated_at = VALUES(updated_at)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					sha1( 'kadro|' . $pk . '|' . $in . '|' . $out ),
 					mb_substr( $name, 0, 191 ),
@@ -1067,7 +1112,8 @@ class Superlig_Wiki {
 					$out,
 					mb_substr( $in_name, 0, 191 ),
 					mb_substr( $out_name, 0, 191 ),
-					'Kadro karşılaştırması',
+					$type,
+					'Bedel bilinmiyor',
 					mb_substr( $src, 0, 191 ),
 					$season,
 					$now
@@ -1076,7 +1122,8 @@ class Superlig_Wiki {
 			++$n;
 		}
 		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		return $n . ' kadro değişikliği (' . ( $done ? implode( ', ', $done ) : 'boş bölüm yok' ) . ')';
+		update_option( self::SQUAD_DIFFS, $diffs, false );
+		return $n . ' doğrulanmış kadro değişikliği, ' . $unverified . ' aday doğrulanamadı (' . ( $done ? implode( ', ', $done ) : 'boş bölüm yok' ) . ')';
 	}
 
 	/**
@@ -1116,7 +1163,7 @@ class Superlig_Wiki {
 	 * Kadro şablonundaki oyuncular ({ad=[[…]], …} biçimi): ad anahtarı → ad. Kiralık verilenler bölümü sayılmaz.
 	 *
 	 * @param string $text Şablon wikitext'i.
-	 * @return array<string,string>
+	 * @return array<string,array{name:string,link:string}>
 	 */
 	private static function squad_names( string $text ): array {
 		$text = preg_replace( '/<!--.*?-->/s', '', $text );
@@ -1126,31 +1173,64 @@ class Superlig_Wiki {
 		foreach ( $m[1] as $raw ) {
 			$name = self::clean( $raw );
 			if ( '' !== $name ) {
-				$out[ self::person_key( $name ) ] = $name;
+				$out[ self::person_key( $name ) ] = array(
+					'name' => $name,
+					'link' => self::first_link( $raw ),
+				);
 			}
 		}
 		return $out;
 	}
 
 	/**
-	 * Wikidata kariyerinde bu sezon başlayan dönemden hemen önceki kulüp (milli takımlar hariç), yoksa ''.
+	 * Katılan doğrulaması: bu kulüpteki dönem sezonun ilk yılında başlamış olmalı.
+	 * Dönüş: [geldiği kulüp (listede bir önceki satır), kiralık mı] ya da null.
 	 *
-	 * @param array<int,array<string,mixed>> $career Kariyer (bas yılına göre sıralı).
-	 * @param int                            $year   Sezonun ilk yılı.
-	 * @return string
+	 * @param array<int,array<string,mixed>> $st    Kulüp satırları (madde sırasıyla).
+	 * @param callable                       $is_us Satır bu kulüp mü.
+	 * @param int                            $year  Sezonun ilk yılı.
+	 * @return array{0:string,1:bool}|null
 	 */
-	private static function previous_club( array $career, int $year ): string {
-		$prev = '';
-		foreach ( $career as $c ) {
-			if ( ! empty( $c['milli'] ) ) {
-				continue;
+	private static function verify_in( array $st, callable $is_us, int $year ): ?array {
+		foreach ( $st as $i => $s ) {
+			if ( $is_us( $s ) && (int) $s['bas'] === $year ) {
+				$prev = $st[ $i - 1 ] ?? null;
+				return array( $prev ? (string) $prev['kulup'] : '', (bool) $s['kiralik'] );
 			}
-			if ( (int) ( $c['bas'] ?? 0 ) === $year ) {
-				return $prev;
-			}
-			$prev = (string) ( $c['takim'] ?? '' );
 		}
-		return '';
+		return null;
+	}
+
+	/**
+	 * Ayrılan doğrulaması: başka bir kulüpte sezonun ilk yılında başlayan dönem varsa oraya gitmiştir;
+	 * yoksa bu kulüpteki dönem o yıl kapanmışsa ayrılmıştır (gittiği yer: emekli / kulüpsüz bilgisi ya da bilinmiyor).
+	 * Madde hâlâ "bu kulüpte devam ediyor" diyorsa doğrulanamaz.
+	 *
+	 * @param array<int,array<string,mixed>> $st     Kulüp satırları.
+	 * @param callable                       $is_us  Satır bu kulüp mü.
+	 * @param int                            $year   Sezonun ilk yılı.
+	 * @param string                         $status emekli | kulupsuz | ''.
+	 * @return array{0:string,1:bool}|null
+	 */
+	private static function verify_out( array $st, callable $is_us, int $year, string $status ): ?array {
+		$ours = array_keys( array_filter( $st, $is_us ) );
+		if ( ! $ours ) {
+			return null;
+		}
+		$last = $st[ end( $ours ) ];
+		foreach ( $st as $s ) {
+			if ( ! $is_us( $s ) && (int) $s['bas'] === $year && (int) $s['bas'] >= (int) $last['bas'] ) {
+				return array( (string) $s['kulup'], (bool) $s['kiralik'] );
+			}
+		}
+		$closed = ! $last['acik'] && (int) $last['bit'] === $year;
+		if ( 'emekli' === $status ) {
+			return array( __( 'Futbolu bıraktı', 'superlig' ), false );
+		}
+		if ( $closed ) {
+			return array( 'kulupsuz' === $status ? __( 'Kulüpsüz', 'superlig' ) : '', false );
+		}
+		return null;
 	}
 
 	/**

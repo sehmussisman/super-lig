@@ -39,6 +39,7 @@ require_once SUPERLIG_PATH . 'includes/providers/class-provider-espn.php';
 require_once SUPERLIG_PATH . 'includes/class-sync.php';
 require_once SUPERLIG_PATH . 'includes/class-admin.php';
 require_once SUPERLIG_PATH . 'includes/class-wiki.php';
+require_once SUPERLIG_PATH . 'includes/class-infobox.php';
 require_once SUPERLIG_PATH . 'includes/class-players.php';
 
 Superlig_Post_Types::init();

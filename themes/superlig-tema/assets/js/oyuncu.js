@@ -114,32 +114,108 @@
 			body.append(mv);
 		}
 
-		// Kariyer
+		// Kariyer: önce oyuncunun Wikipedia bilgi kutusu (maç/gol, kiralık, altyapı, milli), yoksa Wikidata listesi.
+		const box = prof && prof.bilgi && Array.isArray(prof.bilgi.kulupler) && prof.bilgi.kulupler.length ? prof.bilgi : null;
 		const career = prof && Array.isArray(prof.kariyer) ? prof.kariyer : [];
-		const clubs = career.filter((c) => !c.milli);
-		const nats = career.filter((c) => c.milli);
 		const years = (c) => (c.bas ? c.bas : '?') + '–' + (c.bit ? c.bit : c.bas ? 'devam' : '?');
-		const list = (title, items) => {
-			if (!items.length) return;
-			body.append(el('h3', 'ara-baslik', title));
-			const ol = el('ol', 'kariyer');
-			items.forEach((c) => {
-				const li = el('li', 'kariyer__satir' + (c.bas && !c.bit ? ' kariyer__satir--simdi' : ''));
-				li.append(el('span', 'kariyer__yil num', years(c)), el('span', 'kariyer__takim', c.takim));
-				ol.append(li);
-			});
-			body.append(ol);
-		};
-		list('Kulüp kariyeri', clubs);
-		list('Milli takım', nats);
-		if (!career.length) {
-			body.append(el('p', 'kaynak', 'Bu oyuncunun kariyer geçmişi açık kaynaklarda (Wikidata) henüz kayıtlı değil.'));
+		const boxYears = (c) => (c.bas ? (c.acik ? `${c.bas}–` : c.bit && c.bit !== c.bas ? `${c.bas}–${c.bit}` : `${c.bas}`) : '?');
+		const num = (v) => (v === null || v === undefined ? '—' : v);
+
+		if (box) {
+			// Künye: boy, doğum yeri, mevki.
+			const facts = [
+				['Boy', box.boy ? `${String(box.boy.toFixed(2)).replace('.', ',')} m` : ''],
+				['Doğum yeri', box.dogum_yeri],
+				['Mevki', box.mevki],
+			].filter(([, v]) => v);
+			if (facts.length) {
+				const dl = el('dl', 'oyuncu-kunye');
+				facts.forEach(([k, v]) => {
+					const d = el('div');
+					d.append(el('dt', null, k), el('dd', null, v));
+					dl.append(d);
+				});
+				body.append(dl);
+			}
+			const table = (title, rows, withLoan) => {
+				if (!rows.length) return;
+				body.append(el('h3', 'ara-baslik', title));
+				const wrap = el('div', 'tablo-kap');
+				const t = el('table', 'tablo num kariyer-tablo');
+				const thead = el('thead');
+				const hr = el('tr');
+				['Yıl', withLoan ? 'Kulüp' : 'Takım', 'Maç', 'Gol'].forEach((h) => {
+					const th = el('th', null, h);
+					th.scope = 'col';
+					hr.append(th);
+				});
+				thead.append(hr);
+				const tb = el('tbody');
+				let m = 0;
+				let g = 0;
+				rows.forEach((c) => {
+					const tr = el('tr', c.acik ? 'kariyer-tablo__simdi' : '');
+					const club = el('th', null, c.kulup);
+					club.scope = 'row';
+					if (withLoan && c.kiralik) club.append(el('span', 'kariyer-tablo__kiralik', 'kiralık'));
+					tr.append(el('td', null, boxYears(c)), club, el('td', null, num(c.mac)), el('td', null, num(c.gol)));
+					tb.append(tr);
+					m += Number(c.mac) || 0;
+					g += Number(c.gol) || 0;
+				});
+				const tf = el('tfoot');
+				const fr = el('tr');
+				const ft = el('th', null, 'Toplam');
+				ft.scope = 'row';
+				ft.colSpan = 2;
+				fr.append(ft, el('td', null, m), el('td', null, g));
+				tf.append(fr);
+				t.append(thead, tb, tf);
+				wrap.append(t);
+				body.append(wrap);
+			};
+			table('Kulüp kariyeri', box.kulupler, true);
+			if (Array.isArray(box.altyapi) && box.altyapi.length) {
+				body.append(el('h3', 'ara-baslik', 'Altyapı'));
+				const ol = el('ol', 'kariyer');
+				box.altyapi.forEach((c) => {
+					const li = el('li', 'kariyer__satir');
+					li.append(el('span', 'kariyer__yil num', boxYears(c)), el('span', 'kariyer__takim', c.kulup));
+					ol.append(li);
+				});
+				body.append(ol);
+			}
+			table('Milli takım', Array.isArray(box.milli) ? box.milli : [], false);
+			body.append(el('p', 'kaynak', 'Maç ve gol sayıları bilgi kutusundaki lig maçlarıdır' + (box.guncelleme ? ` (maddede güncelleme: ${box.guncelleme})` : '') + '.'));
+		} else {
+			const clubs = career.filter((c) => !c.milli);
+			const nats = career.filter((c) => c.milli);
+			const list = (title, items) => {
+				if (!items.length) return;
+				body.append(el('h3', 'ara-baslik', title));
+				const ol = el('ol', 'kariyer');
+				items.forEach((c) => {
+					const li = el('li', 'kariyer__satir' + (c.bas && !c.bit ? ' kariyer__satir--simdi' : ''));
+					li.append(el('span', 'kariyer__yil num', years(c)), el('span', 'kariyer__takim', c.takim));
+					ol.append(li);
+				});
+				body.append(ol);
+			};
+			list('Kulüp kariyeri', clubs);
+			list('Milli takım', nats);
+			if (!career.length) {
+				body.append(el('p', 'kaynak', 'Bu oyuncunun kariyer geçmişi açık kaynaklarda (Wikipedia, Wikidata) henüz kayıtlı değil.'));
+			}
 		}
 
 		// Kaynaklar
 		const src = el('p', 'kaynak kaynak--atif');
 		src.append('İstatistik: ESPN');
-		if (prof && prof.qid && /^Q\d+$/.test(prof.qid)) {
+		if (box && https(box.kaynak)) {
+			src.append(' · Kariyer ve künye: ', link(box.kaynak, `Wikipedia (${box.dil === 'en' ? 'en' : 'tr'})`));
+			if (box.erisim) src.append(` · erişim ${dateTr(box.erisim)}`);
+			src.append(' (', link('https://creativecommons.org/licenses/by-sa/4.0/deed.tr', 'CC BY-SA 4.0'), ')');
+		} else if (prof && prof.qid && /^Q\d+$/.test(prof.qid)) {
 			src.append(' · Kariyer: ', link('https://www.wikidata.org/wiki/' + prof.qid, 'Wikidata'));
 		}
 		if (prof && prof.foto) {

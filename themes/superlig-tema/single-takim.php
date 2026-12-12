@@ -331,6 +331,9 @@ while ( have_posts() ) :
 												</span>
 												<span class="transfer__bedel">
 													<strong class="num"><?php echo esc_html( superlig_transfer_label( $superlig_t ) ); ?></strong>
+													<?php if ( 'wikipedia_kadro' === $superlig_t['provider'] && '' !== $superlig_t['fee_source'] ) : ?>
+														<small><a href="<?php echo esc_url( $superlig_t['fee_source'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'oyuncu maddesi', 'superlig' ); ?></a></small>
+													<?php endif; ?>
 													<?php if ( $superlig_t['transfer_date'] ) : ?>
 														<small class="num"><?php echo esc_html( wp_date( 'j M Y', strtotime( $superlig_t['transfer_date'] . ' 12:00 UTC' ) ) ); ?></small>
 													<?php endif; ?>
@@ -342,6 +345,12 @@ while ( have_posts() ) :
 							</div>
 						<?php endforeach; ?>
 					</div>
+					<?php if ( '' !== $superlig_tr['kadro_fark'] ) : ?>
+						<p class="kaynak kaynak--atif">
+							<?php esc_html_e( '“Bedel bilinmiyor” satırları: kulübün Wikipedia kadro şablonunda sezon öncesi ile bugün arasındaki farktan bulundu, her biri oyuncunun kendi Wikipedia maddesindeki kariyer satırıyla doğrulandı.', 'superlig' ); ?>
+							<a href="<?php echo esc_url( $superlig_tr['kadro_fark'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Sürüm farkı', 'superlig' ); ?></a>
+						</p>
+					<?php endif; ?>
 					<?php foreach ( $superlig_tr['kaynaklar'] as $superlig_src ) : ?>
 						<?php superlig_theme_cite( array( 'url' => $superlig_src, 'tarih' => '' ), __( 'Transferler', 'superlig' ) ); ?>
 					<?php endforeach; ?>
