@@ -43,6 +43,6 @@ foreach ( $term_ids as $term_id ) {
 foreach ( (array) get_option( 'superlig_rest_cache_keys', array() ) as $key ) {
 	delete_transient( $key );
 }
-foreach ( array( 'superlig_schema_version', 'superlig_active_season', 'superlig_rest_cache_keys', 'sl_sync_log' ) as $option ) {
+foreach ( array( 'superlig_schema_version', 'superlig_active_season', 'superlig_rest_cache_keys', 'sl_sync_log', 'sl_wiki_log', 'sl_wiki_empty_transfer_sections' ) as $option ) {
 	delete_option( $option );
 }

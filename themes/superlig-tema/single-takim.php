@@ -326,7 +326,8 @@ while ( have_posts() ) :
 												<span class="transfer__ok" aria-hidden="true"><?php echo 'gelen' === $superlig_dir ? '↘' : '↗'; ?></span>
 												<span class="transfer__govde">
 													<span class="transfer__ad"><?php echo esc_html( $superlig_t['player_name'] ); ?><?php echo '' !== $superlig_t['player_nat'] ? ' <abbr class="transfer__ulke" title="' . esc_attr__( 'Uyruk (FIFA kodu)', 'superlig' ) . '">' . esc_html( $superlig_t['player_nat'] ) . '</abbr>' : ''; ?></span>
-													<span class="transfer__kulup"><?php echo esc_html( ( 'gelen' === $superlig_dir ? __( 'Önceki kulüp: ', 'superlig' ) . $superlig_t['team_out_name'] : __( 'Yeni kulüp: ', 'superlig' ) . $superlig_t['team_in_name'] ) ); ?></span>
+													<?php $superlig_other = 'gelen' === $superlig_dir ? $superlig_t['team_out_name'] : $superlig_t['team_in_name']; ?>
+													<span class="transfer__kulup"><?php echo esc_html( ( 'gelen' === $superlig_dir ? __( 'Önceki kulüp: ', 'superlig' ) : __( 'Yeni kulüp: ', 'superlig' ) ) . ( '' !== (string) $superlig_other ? $superlig_other : __( 'kaynakta yok', 'superlig' ) ) ); ?></span>
 												</span>
 												<span class="transfer__bedel">
 													<strong class="num"><?php echo esc_html( superlig_transfer_label( $superlig_t ) ); ?></strong>

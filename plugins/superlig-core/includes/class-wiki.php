@@ -27,6 +27,11 @@ class Superlig_Wiki {
 	const LOG = 'sl_wiki_log';
 
 	/**
+	 * Türkçe transfer sayfasında kendi bölümü boş olan kulüplerin sağlayıcı kimlikleri (kadro karşılaştırması için).
+	 */
+	const EMPTY_SECTIONS = 'sl_wiki_empty_transfer_sections';
+
+	/**
 	 * Kancalar.
 	 *
 	 * @return void
@@ -62,6 +67,7 @@ class Superlig_Wiki {
 			'kupalar'     => 'honours',
 			'transferler' => 'transfers',
 			'transferler_en' => 'transfers_en',
+			'kadro_karsilastirma' => 'transfers_squad',
 		);
 		foreach ( $steps as $label => $method ) {
 			try {
@@ -634,11 +640,14 @@ class Superlig_Wiki {
 		}
 
 		// Bölümler: "== [[Kulüp|Ad]] ==".
+		$sections = array();
 		$parts = preg_split( '/^==\s*(\[\[[^\]]+\]\])\s*==\s*$/m', $text, -1, PREG_SPLIT_DELIM_CAPTURE );
 		$rows  = array();
 		$links = array();
 		for ( $k = 1; $k + 1 < count( $parts ); $k += 2 ) { // phpcs:ignore Generic.CodeAnalysis.ForLoopWithTestFunctionCall
 			$club = self::first_link( $parts[ $k ] );
+			$sections[] = $club;
+			$links[]    = $club;
 			$body = preg_replace( '/<!--.*?-->/s', '', $parts[ $k + 1 ] );
 			preg_match_all( '/\{\|.*?\n\|\}/s', $body, $tables );
 			foreach ( $tables[0] as $tbl ) {
@@ -686,6 +695,16 @@ class Superlig_Wiki {
 			throw new Superlig_Provider_Exception( 'wiki', 200, 'transfer tablosu okunamadı' );
 		}
 		$lc = self::canonical( 'tr.wikipedia.org', $links );
+
+		// Kendi bölümü boş olan kulüpler (adım 7 bunlar için kadro karşılaştırması yapar).
+		$filled = array_flip( array_column( $rows, 'club' ) );
+		$empty  = array();
+		foreach ( $sections as $sec ) {
+			if ( ! isset( $filled[ $sec ] ) ) {
+				$empty[] = ( $ours[ $lc[ $sec ] ?? $sec ] ?? array( 0, '' ) )[1];
+			}
+		}
+		update_option( self::EMPTY_SECTIONS, array_values( array_filter( $empty ) ), false );
 
 		$table = $wpdb->prefix . 'sl_transfers';
 		$now   = current_time( 'mysql', true );
@@ -942,6 +961,196 @@ class Superlig_Wiki {
 		}
 		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return $n . ' ek transfer (' . $skip . ' tanesi Türkçe kaynakta zaten vardı, ' . $outside . ' satır tarihsiz veya sezon dışı)';
+	}
+
+	/**
+	 * Adım 7: Türkçe transfer sayfasında kendi bölümü BOŞ olan kulüpler için kadro karşılaştırması.
+	 *
+	 * Kulübün Türkçe Wikipedia kadro şablonunun sezon başından önceki son sürümü (31 Mayıs) ile güncel sürümü
+	 * karşılaştırılır: yeni sürümde olup eskide olmayan "katılan", eskide olup yenide olmayan "ayrılan" yazılır.
+	 * Bedel ve tarih bilinmez (fee_text "Kadro karşılaştırması"); karşı kulüp yalnızca doğrulanabiliyorsa yazılır:
+	 * ayrılan oyuncu şu an başka bir Süper Lig kulübünün kadrosundaysa o kulüp, katılanın Wikidata kariyerinde
+	 * bu sezon başlayan dönemden önceki kulüp. Diğer kaynaklarda zaten olan oyuncu atlanır. Kaynak: iki sürümün fark adresi.
+	 *
+	 * @return string
+	 */
+	private static function transfers_squad(): string {
+		global $wpdb;
+		$empty  = array_filter( (array) get_option( self::EMPTY_SECTIONS, array() ) );
+		$table  = $wpdb->prefix . 'sl_transfers';
+		$season = superlig_active_season();
+		$year   = (int) substr( $season, 0, 4 );
+		$clubs  = self::clubs();
+		$by_api = array();
+		foreach ( $clubs as $post_id => $c ) {
+			if ( '' !== $c['api'] ) {
+				$by_api[ $c['api'] ] = array( $post_id, $c );
+			}
+		}
+
+		// Kulüp kadrolarındaki (ESPN) oyuncular: ad anahtarı → kulüp (ayrılanın yeni kulübünü doğrulamak için).
+		$now_in = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT name, team_id FROM {$wpdb->prefix}sl_players WHERE season = %s AND left_team = 0", $season ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$now_in[ self::person_key( $r['name'] ) ] = (string) $r['team_id'];
+		}
+		// Wikidata kariyerleri (oyuncu profilleri): ad anahtarı → kariyer.
+		$careers = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( (array) $wpdb->get_results( "SELECT p.name, f.career FROM {$wpdb->prefix}sl_players p JOIN {$wpdb->prefix}sl_player_profiles f ON f.player_id = p.player_id AND f.provider = p.provider", ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$careers[ self::person_key( $r['name'] ) ] = (array) json_decode( (string) $r['career'], true );
+		}
+
+		$rows = array();
+		$done = array();
+		foreach ( $empty as $api ) {
+			if ( ! isset( $by_api[ $api ] ) || '' === $by_api[ $api ][1]['tr'] ) {
+				continue;
+			}
+			[ $post_id, $c ] = $by_api[ $api ];
+			// Kadro şablonunun adı kulüp maddesinden ({{… kadrosu}}); yoksa "{madde} kadrosu".
+			$article  = self::wikitext( 'tr.wikipedia.org', array( $c['tr'] ) )[ $c['tr'] ]['text'] ?? '';
+			$template = preg_match( '/\{\{\s*([^{}|\n]+? kadrosu)\s*[|}]/u', $article, $m ) ? trim( $m[1] ) : preg_replace( '/\s*\(.*?\)/', '', $c['tr'] ) . ' kadrosu';
+			$title    = 'Şablon:' . $template;
+			$old      = self::revision( $title, gmdate( 'Y-m-d\TH:i:s\Z', strtotime( $year . '-05-31 23:59:59 UTC' ) ) );
+			$new      = self::revision( $title, '' );
+			if ( ! $old || ! $new || $old['id'] === $new['id'] ) {
+				continue;
+			}
+			$a = self::squad_names( $old['text'] );
+			$b = self::squad_names( $new['text'] );
+			if ( count( $a ) < 11 || count( $b ) < 11 ) {
+				continue; // Makul bir kadro değil: yazma.
+			}
+			$src = 'https://tr.wikipedia.org/w/index.php?title=' . rawurlencode( str_replace( ' ', '_', $title ) ) . '&diff=' . $new['id'] . '&oldid=' . $old['id'];
+			foreach ( array_diff_key( $b, $a ) as $pk => $name ) {
+				$rows[] = array( $name, $pk, $api, '', self::previous_club( $careers[ $pk ] ?? array(), $year ), $src );
+			}
+			foreach ( array_diff_key( $a, $b ) as $pk => $name ) {
+				$to     = $now_in[ $pk ] ?? '';
+				$to     = ( '' !== $to && $to !== $api && isset( $by_api[ $to ] ) ) ? $to : '';
+				$rows[] = array( $name, $pk, $to, $api, '', $src );
+			}
+			$done[] = get_the_title( $post_id );
+		}
+
+		// Diğer kaynaklarda zaten olanlar.
+		$have = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT player_name, team_in, team_out FROM {$table} WHERE season = %s AND provider <> 'wikipedia_kadro'", $season ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			foreach ( array( $r['team_in'], $r['team_out'] ) as $x ) {
+				if ( '' !== (string) $x ) {
+					$have[ self::person_key( $r['player_name'] ) . '|' . $x ] = true;
+				}
+			}
+		}
+
+		$now = current_time( 'mysql', true );
+		$n   = 0;
+		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( "DELETE FROM {$table} WHERE provider = 'wikipedia_kadro' AND is_manual = 0" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( $rows as [ $name, $pk, $in, $out, $other_name, $src ] ) {
+			if ( ( '' !== $in && isset( $have[ $pk . '|' . $in ] ) ) || ( '' !== $out && isset( $have[ $pk . '|' . $out ] ) ) ) {
+				continue;
+			}
+			$in_name  = '' !== $in ? get_the_title( $by_api[ $in ][0] ) : $other_name;
+			$out_name = '' !== $out ? get_the_title( $by_api[ $out ][0] ) : $other_name;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->query(
+				$wpdb->prepare(
+					"INSERT INTO {$table} (provider, transfer_key, player_id, player_name, player_nat, transfer_date, team_in, team_out, team_in_name, team_out_name, type, fee, fee_currency, fee_text, fee_source, season, is_manual, updated_at)
+					VALUES ('wikipedia_kadro', %s, '', %s, '', NULL, %s, %s, %s, %s, 'diger', NULL, '', %s, %s, %s, 0, %s)
+					ON DUPLICATE KEY UPDATE updated_at = VALUES(updated_at)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					sha1( 'kadro|' . $pk . '|' . $in . '|' . $out ),
+					mb_substr( $name, 0, 191 ),
+					$in,
+					$out,
+					mb_substr( $in_name, 0, 191 ),
+					mb_substr( $out_name, 0, 191 ),
+					'Kadro karşılaştırması',
+					mb_substr( $src, 0, 191 ),
+					$season,
+					$now
+				)
+			);
+			++$n;
+		}
+		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return $n . ' kadro değişikliği (' . ( $done ? implode( ', ', $done ) : 'boş bölüm yok' ) . ')';
+	}
+
+	/**
+	 * Bir sayfanın verilen andan önceki son sürümü ('' = güncel): kimlik + metin.
+	 *
+	 * @param string $title Başlık.
+	 * @param string $before ISO zaman ya da ''.
+	 * @return array{id:int,text:string}|null
+	 */
+	private static function revision( string $title, string $before ): ?array {
+		$params = array(
+			'action'  => 'query',
+			'prop'    => 'revisions',
+			'rvprop'  => 'ids|content',
+			'rvslots' => 'main',
+			'rvlimit' => '1',
+			'titles'  => $title,
+		);
+		if ( '' !== $before ) {
+			$params['rvstart'] = $before;
+			$params['rvdir']   = 'older';
+		}
+		$data = self::api( 'tr.wikipedia.org', $params );
+		foreach ( (array) ( $data['query']['pages'] ?? array() ) as $page ) {
+			$rev = $page['revisions'][0] ?? null;
+			if ( $rev && ! empty( $rev['slots']['main']['content'] ) ) {
+				return array(
+					'id'   => (int) $rev['revid'],
+					'text' => (string) $rev['slots']['main']['content'],
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Kadro şablonundaki oyuncular ({ad=[[…]], …} biçimi): ad anahtarı → ad. Kiralık verilenler bölümü sayılmaz.
+	 *
+	 * @param string $text Şablon wikitext'i.
+	 * @return array<string,string>
+	 */
+	private static function squad_names( string $text ): array {
+		$text = preg_replace( '/<!--.*?-->/s', '', $text );
+		$text = preg_split( '/kiral[ıi]k (?:verilen|gönderilen)|\|\s*kiralık_/iu', (string) $text )[0];
+		$out  = array();
+		preg_match_all( '/\{\s*ad\s*=\s*([^,}]+)/u', (string) $text, $m );
+		foreach ( $m[1] as $raw ) {
+			$name = self::clean( $raw );
+			if ( '' !== $name ) {
+				$out[ self::person_key( $name ) ] = $name;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Wikidata kariyerinde bu sezon başlayan dönemden hemen önceki kulüp (milli takımlar hariç), yoksa ''.
+	 *
+	 * @param array<int,array<string,mixed>> $career Kariyer (bas yılına göre sıralı).
+	 * @param int                            $year   Sezonun ilk yılı.
+	 * @return string
+	 */
+	private static function previous_club( array $career, int $year ): string {
+		$prev = '';
+		foreach ( $career as $c ) {
+			if ( ! empty( $c['milli'] ) ) {
+				continue;
+			}
+			if ( (int) ( $c['bas'] ?? 0 ) === $year ) {
+				return $prev;
+			}
+			$prev = (string) ( $c['takim'] ?? '' );
+		}
+		return '';
 	}
 
 	/**
